@@ -580,6 +580,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 },
                 AppPrefs.instance(getContext()).isMultiProfilesEnabled()));
 
+        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_other), options);
+        options = new ArrayList<>();
+
         options.add(UiOptionItem.from(getContext().getString(R.string.protect_settings_with_password),
                 option -> {
                     if (option.isSelected()) {
@@ -621,6 +624,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setOkButtonLongPressDisabled(option.isSelected()),
                 mGeneralData.isOkButtonLongPressDisabled()));
 
+        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.general_cat_security), options);
+        options = new ArrayList<>();
+
         options.add(UiOptionItem.from( getContext().getString(R.string.player_exit_shortcut) + ": " + getContext().getString(R.string.app_double_back_exit),
                 option -> mGeneralData.setPlayerExitShortcut(option.isSelected() ? GeneralData.EXIT_DOUBLE_BACK : GeneralData.EXIT_SINGLE_BACK),
                 mGeneralData.getPlayerExitShortcut() == GeneralData.EXIT_DOUBLE_BACK));
@@ -633,6 +639,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setReturnToLauncherEnabled(option.isSelected()),
                 mGeneralData.isReturnToLauncherEnabled()));
 
+        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.general_cat_navigation), options);
+        options = new ArrayList<>();
+
         options.add(UiOptionItem.from(getContext().getString(R.string.remember_position_subscriptions),
                 option -> mGeneralData.setRememberSubscriptionsPositionEnabled(option.isSelected()),
                 mGeneralData.isRememberSubscriptionsPositionEnabled()));
@@ -644,6 +653,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from(getContext().getString(R.string.select_channel_section),
                 option -> mGeneralData.setSelectChannelSectionEnabled(option.isSelected()),
                 mGeneralData.isSelectChannelSectionEnabled()));
+
+        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_other), options);
+        options = new ArrayList<>();
 
         // SmartTubeF API options
         options.add(UiOptionItem.from(
@@ -670,7 +682,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mApiData.setCacheEnabled(option.isSelected()),
                 mApiData.isCacheEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_other), options);
+        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.general_cat_api), options);
     }
 
     private void appendApiCacheTtlCategory(AppDialogPresenter settingsPresenter) {
