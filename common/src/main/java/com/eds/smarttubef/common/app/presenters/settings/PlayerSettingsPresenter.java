@@ -64,6 +64,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         appendVideoZoomCategory(settingsPresenter);
         appendVideoSpeedCategory(settingsPresenter);
         appendAudioLanguageCategory(settingsPresenter);
+        settingsPresenter.appendSingleButton(UiOptionItem.from(
+                getContext().getString(R.string.ai_dubbing),
+                option -> mPlayerData.setAiDubbingEnabled(option.isSelected()),
+                mPlayerData.isAiDubbingEnabled()));
         appendAudioDelayCategory(settingsPresenter);
         appendMasterVolumeCategory(settingsPresenter);
         appendOKButtonCategory(settingsPresenter);

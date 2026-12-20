@@ -665,6 +665,13 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                          continue;
                     }
 
+                    // Skip AI-dubbed tracks when disabled in settings
+                    if (!PlayerData.instance(mContext).isAiDubbingEnabled()
+                            && mediaTrack.format.language != null
+                            && mediaTrack.format.language.contains("dubbed-auto")) {
+                        continue;
+                    }
+
                     if (resultLanguage != null && Helpers.startsWith(mediaTrack.format.language, resultLanguage)) { // en-us
                         if (resultGroup == null) {
                             resultGroup = new ArrayList<>();

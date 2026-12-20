@@ -480,6 +480,7 @@
     <!-- END Moved strings -->
     <string name="skip_24_rate">Пропускати 24fps формати (виправлення режиму real cinema?)</string>
     <string name="skip_shorts">Пропускати Shorts</string>
+    <string name="ai_dubbing">AI-озвучка</string>
     <string name="player_disable_suggestions">Вимкнути рекомендації</string>
     <string name="suggestions">Пропозиції</string>
     <string name="feedback">Зворотній зв`язок</string>
