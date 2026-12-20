@@ -64,10 +64,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         appendVideoZoomCategory(settingsPresenter);
         appendVideoSpeedCategory(settingsPresenter);
         appendAudioLanguageCategory(settingsPresenter);
-        settingsPresenter.appendSingleButton(UiOptionItem.from(
-                getContext().getString(R.string.ai_dubbing),
-                option -> mPlayerData.setAiDubbingEnabled(option.isSelected()),
-                mPlayerData.isAiDubbingEnabled()));
+
         appendAudioDelayCategory(settingsPresenter);
         appendMasterVolumeCategory(settingsPresenter);
         appendOKButtonCategory(settingsPresenter);
@@ -380,6 +377,11 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 getContext().getString(R.string.player_time_stretching_desc),
                 option -> mPlayerTweaksData.setAudioTimeStretchingEnabled(option.isSelected()),
                 mPlayerTweaksData.isAudioTimeStretchingEnabled()));
+
+        options.add(UiOptionItem.from(
+                getContext().getString(R.string.ai_dubbing),
+                option -> mPlayerData.setAiDubbingEnabled(option.isSelected()),
+                mPlayerData.isAiDubbingEnabled()));
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_cat_audio), options);
         options = new ArrayList<>();
