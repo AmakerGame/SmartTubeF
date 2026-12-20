@@ -766,4 +766,33 @@
         <item quantity="many">%s sekundės</item>
         <item quantity="other">%s sekundžių</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API branduolys</string>
+    <string name="api_core_enabled">Naudoti naują API branduolį</string>
+    <string name="api_core_enabled_desc">Naudoti SmartTubeCore suderinamoms funkcijoms: aprašymai, AI žymos, ryšio testas</string>
+    <string name="api_prefer_direct_urls">Teikti pirmenybę tiesioginiams vaizdo įrašų URL</string>
+    <string name="api_prefer_direct_urls_desc">Naudoti atsarginius IOS ir ANDROID_VR klientus, kai ANDROID klientas grąžina tik SABR</string>
+    <string name="api_show_ai_label">Rodyti AI žymą</string>
+    <string name="api_show_ai_label_desc">Rodyti žymą „Sukurta naudojant AI“ vaizdo įrašo informacijoje</string>
+    <string name="api_network">Tinklas ir bandymai</string>
+    <string name="api_host_fallback">Atsarginis API serveris</string>
+    <string name="api_host_fallback_desc">Naudoti youtubei.googleapis.com, kai www.youtube.com neveikia</string>
+    <string name="api_timeout">Užklausos skirtasis laikas</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Bandymų skaičius</string>
+    <string name="api_retries_count">Bandymų: %d</string>
+    <string name="api_cache">Podėlis</string>
+    <string name="api_cache_enabled">Podėlyje saugoti API atsakymus</string>
+    <string name="api_cache_enabled_desc">Trumpai laikyti apdorotus atsakymus atmintyje</string>
+    <string name="api_cache_ttl">Podėlio laikas</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Išbandyti naują API</string>
+    <string name="api_test_running">Tikrinamas YouTube API…</string>
+    <string name="api_test_ok">API ryšys veikia</string>
+    <string name="api_test_failed">API ryšys nepavyko</string>
+    <string name="api_video_ai_label">Sukurta naudojant AI</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

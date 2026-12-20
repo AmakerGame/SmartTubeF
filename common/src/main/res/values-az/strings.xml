@@ -763,4 +763,33 @@
         <item quantity="one">%s saniyə</item>
         <item quantity="other">%s saniyə</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API nüvəsi</string>
+    <string name="api_core_enabled">Yeni API nüvəsini istifadə et</string>
+    <string name="api_core_enabled_desc">Uyğun funksiyalar üçün SmartTubeCore istifadə et: təsvirlər, AI etiketləri, bağlantı testi</string>
+    <string name="api_prefer_direct_urls">Birbaşa video URL-lərinə üstünlük ver</string>
+    <string name="api_prefer_direct_urls_desc">ANDROID müştərisi yalnız SABR qaytardıqda IOS və ANDROID_VR ehtiyat müştərilərini istifadə et</string>
+    <string name="api_show_ai_label">AI etiketini göstər</string>
+    <string name="api_show_ai_label_desc">Video məlumatında \"AI ilə yaradılıb\" qeydini göstər</string>
+    <string name="api_network">Şəbəkə və təkrar cəhdlər</string>
+    <string name="api_host_fallback">Ehtiyat API hostu</string>
+    <string name="api_host_fallback_desc">www.youtube.com uğursuz olduqda youtubei.googleapis.com istifadə et</string>
+    <string name="api_timeout">Sorğu vaxt aşımı</string>
+    <string name="api_timeout_seconds">%d san</string>
+    <string name="api_retries">Cəhdlərin sayı</string>
+    <string name="api_retries_count">%d cəhd</string>
+    <string name="api_cache">Keş</string>
+    <string name="api_cache_enabled">API cavablarını keşlə</string>
+    <string name="api_cache_enabled_desc">İşlənmiş cavabları qısa müddət yaddaşda saxla</string>
+    <string name="api_cache_ttl">Keş müddəti</string>
+    <string name="api_cache_ttl_min">%d dəq</string>
+    <string name="api_test_connection">Yeni API-ni yoxla</string>
+    <string name="api_test_running">YouTube API yoxlanılır…</string>
+    <string name="api_test_ok">API bağlantısı işləyir</string>
+    <string name="api_test_failed">API bağlantısı alınmadı</string>
+    <string name="api_video_ai_label">AI ilə yaradılıb</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

@@ -765,4 +765,33 @@
         <item quantity="few">%s secunde</item>
         <item quantity="other">%s de secunde</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Nucleul API</string>
+    <string name="api_core_enabled">Folosește noul nucleu API</string>
+    <string name="api_core_enabled_desc">Folosește SmartTubeCore pentru funcții compatibile: descrieri, etichete AI, test de conexiune</string>
+    <string name="api_prefer_direct_urls">Preferă adresele URL directe ale videoclipurilor</string>
+    <string name="api_prefer_direct_urls_desc">Folosește clienții de rezervă IOS și ANDROID_VR când clientul ANDROID returnează doar SABR</string>
+    <string name="api_show_ai_label">Afișează eticheta AI</string>
+    <string name="api_show_ai_label_desc">Afișează mențiunea „Creat cu AI” în informațiile despre videoclip</string>
+    <string name="api_network">Rețea și reîncercări</string>
+    <string name="api_host_fallback">Gazdă API de rezervă</string>
+    <string name="api_host_fallback_desc">Folosește youtubei.googleapis.com când www.youtube.com nu funcționează</string>
+    <string name="api_timeout">Timp de expirare al cererii</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Număr de încercări</string>
+    <string name="api_retries_count">Încercări: %d</string>
+    <string name="api_cache">Memorie cache</string>
+    <string name="api_cache_enabled">Stochează răspunsurile API în cache</string>
+    <string name="api_cache_enabled_desc">Păstrează răspunsurile procesate în memorie pentru scurt timp</string>
+    <string name="api_cache_ttl">Durata cache-ului</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Testează noul API</string>
+    <string name="api_test_running">Se verifică API-ul YouTube…</string>
+    <string name="api_test_ok">Conexiunea la API funcționează</string>
+    <string name="api_test_failed">Conexiunea la API a eșuat</string>
+    <string name="api_video_ai_label">Creat cu AI</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

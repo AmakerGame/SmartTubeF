@@ -763,4 +763,33 @@
         <item quantity="one">%s sekondë</item>
         <item quantity="other">%s sekonda</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Bërthama API</string>
+    <string name="api_core_enabled">Përdor bërthamën e re API</string>
+    <string name="api_core_enabled_desc">Përdor SmartTubeCore për funksione të përputhshme: përshkrime, etiketa AI, test lidhjeje</string>
+    <string name="api_prefer_direct_urls">Prefero URL-të e drejtpërdrejta të videove</string>
+    <string name="api_prefer_direct_urls_desc">Përdor klientët rezervë IOS dhe ANDROID_VR kur klienti ANDROID kthen vetëm SABR</string>
+    <string name="api_show_ai_label">Shfaq etiketën AI</string>
+    <string name="api_show_ai_label_desc">Shfaq shënimin „Krijuar me AI“ në informacionin e videos</string>
+    <string name="api_network">Rrjeti dhe përsëritjet</string>
+    <string name="api_host_fallback">Host API rezervë</string>
+    <string name="api_host_fallback_desc">Përdor youtubei.googleapis.com kur www.youtube.com nuk funksionon</string>
+    <string name="api_timeout">Kohëmbarimi i kërkesës</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Numri i provave</string>
+    <string name="api_retries_count">Prova: %d</string>
+    <string name="api_cache">Cache</string>
+    <string name="api_cache_enabled">Ruaj përgjigjet e API në cache</string>
+    <string name="api_cache_enabled_desc">Mbaj përgjigjet e përpunuara në memorie për pak kohë</string>
+    <string name="api_cache_ttl">Kohëzgjatja e cache</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Testo API-n e re</string>
+    <string name="api_test_running">Duke kontrolluar API-n e YouTube…</string>
+    <string name="api_test_ok">Lidhja me API funksionon</string>
+    <string name="api_test_failed">Lidhja me API dështoi</string>
+    <string name="api_video_ai_label">Krijuar me AI</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

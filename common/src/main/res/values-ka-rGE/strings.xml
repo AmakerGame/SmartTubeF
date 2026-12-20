@@ -763,4 +763,33 @@
         <item quantity="one">%s წამი</item>
         <item quantity="other">%s წამი</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API ბირთვი</string>
+    <string name="api_core_enabled">ახალი API ბირთვის გამოყენება</string>
+    <string name="api_core_enabled_desc">SmartTubeCore-ის გამოყენება თავსებადი ფუნქციებისთვის: აღწერები, AI ნიშნები, კავშირის ტესტი</string>
+    <string name="api_prefer_direct_urls">პირდაპირი ვიდეო URL-ების უპირატესობა</string>
+    <string name="api_prefer_direct_urls_desc">IOS და ANDROID_VR სარეზერვო კლიენტების გამოყენება, როცა ANDROID კლიენტი მხოლოდ SABR-ს აბრუნებს</string>
+    <string name="api_show_ai_label">AI ნიშნის ჩვენება</string>
+    <string name="api_show_ai_label_desc">ვიდეოს ინფორმაციაში „AI-ით შექმნილი“ ნიშნის ჩვენება</string>
+    <string name="api_network">ქსელი და ხელახალი ცდები</string>
+    <string name="api_host_fallback">სარეზერვო API ჰოსტი</string>
+    <string name="api_host_fallback_desc">youtubei.googleapis.com-ის გამოყენება, როცა www.youtube.com არ მუშაობს</string>
+    <string name="api_timeout">მოთხოვნის დროის ლიმიტი</string>
+    <string name="api_timeout_seconds">%d წმ</string>
+    <string name="api_retries">ცდების რაოდენობა</string>
+    <string name="api_retries_count">%d ცდა</string>
+    <string name="api_cache">ქეში</string>
+    <string name="api_cache_enabled">API პასუხების ქეშირება</string>
+    <string name="api_cache_enabled_desc">დამუშავებული პასუხების მცირე ხნით მეხსიერებაში შენახვა</string>
+    <string name="api_cache_ttl">ქეშის ხანგრძლივობა</string>
+    <string name="api_cache_ttl_min">%d წთ</string>
+    <string name="api_test_connection">ახალი API-ის ტესტირება</string>
+    <string name="api_test_running">YouTube API მოწმდება…</string>
+    <string name="api_test_ok">API კავშირი მუშაობს</string>
+    <string name="api_test_failed">API კავშირი ვერ დამყარდა</string>
+    <string name="api_video_ai_label">AI-ით შექმნილი</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

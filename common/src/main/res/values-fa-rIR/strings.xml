@@ -763,4 +763,33 @@
         <item quantity="one">%s ثانیه</item>
         <item quantity="other">%s ثانیه</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">هسته API</string>
+    <string name="api_core_enabled">استفاده از هسته جدید API</string>
+    <string name="api_core_enabled_desc">استفاده از SmartTubeCore برای قابلیت‌های سازگار: توضیحات، برچسب‌های هوش مصنوعی، آزمایش اتصال</string>
+    <string name="api_prefer_direct_urls">ترجیح نشانی‌های مستقیم ویدیو</string>
+    <string name="api_prefer_direct_urls_desc">استفاده از کارخواه‌های پشتیبان IOS و ANDROID_VR وقتی کارخواه ANDROID فقط SABR برمی‌گرداند</string>
+    <string name="api_show_ai_label">نمایش برچسب هوش مصنوعی</string>
+    <string name="api_show_ai_label_desc">نمایش عبارت «ساخته‌شده با هوش مصنوعی» در اطلاعات ویدیو</string>
+    <string name="api_network">شبکه و تلاش‌های مجدد</string>
+    <string name="api_host_fallback">میزبان پشتیبان API</string>
+    <string name="api_host_fallback_desc">استفاده از youtubei.googleapis.com وقتی www.youtube.com پاسخ نمی‌دهد</string>
+    <string name="api_timeout">مهلت درخواست</string>
+    <string name="api_timeout_seconds">%d ثانیه</string>
+    <string name="api_retries">تعداد تلاش‌ها</string>
+    <string name="api_retries_count">%d تلاش</string>
+    <string name="api_cache">ذخیره‌سازی موقت</string>
+    <string name="api_cache_enabled">ذخیره پاسخ‌های API در حافظه موقت</string>
+    <string name="api_cache_enabled_desc">نگهداری پاسخ‌های پردازش‌شده در حافظه برای مدت کوتاه</string>
+    <string name="api_cache_ttl">مدت ذخیره‌سازی موقت</string>
+    <string name="api_cache_ttl_min">%d دقیقه</string>
+    <string name="api_test_connection">آزمایش API جدید</string>
+    <string name="api_test_running">در حال بررسی API یوتیوب…</string>
+    <string name="api_test_ok">اتصال API برقرار است</string>
+    <string name="api_test_failed">اتصال API ناموفق بود</string>
+    <string name="api_video_ai_label">ساخته‌شده با هوش مصنوعی</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

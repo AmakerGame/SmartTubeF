@@ -174,7 +174,7 @@
     <string name="content_block_categories">Категории</string>
     <string name="content_block_sponsor">Спонсор</string>
     <string name="content_block_intro">Анимация при антракт / интро</string>
-    <string name="content_block_outro">Endcards/credits</string>
+    <string name="content_block_outro">Крайни карти/титри</string>
     <string name="content_block_interaction">Напомняне за взаимодействие (абонирайте се)</string>
     <string name="content_block_self_promo">Неплатени / саморекламиране</string>
     <string name="content_block_music_off_topic">Не-музикална секция на видеоклип</string>
@@ -763,4 +763,33 @@
         <item quantity="one">%s секунда</item>
         <item quantity="other">%s секунди</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Ядро на API</string>
+    <string name="api_core_enabled">Използване на новото ядро на API</string>
+    <string name="api_core_enabled_desc">Използвайте SmartTubeCore за съвместими функции: описания, маркери за ИИ, проверка на връзката</string>
+    <string name="api_prefer_direct_urls">Предпочитане на директни URL адреси на видеата</string>
+    <string name="api_prefer_direct_urls_desc">Използване на резервните клиенти IOS и ANDROID_VR, когато клиентът ANDROID връща само SABR</string>
+    <string name="api_show_ai_label">Показване на маркера за ИИ</string>
+    <string name="api_show_ai_label_desc">Показване на бележката „Създадено с ИИ“ в информацията за видеото</string>
+    <string name="api_network">Мрежа и повторения</string>
+    <string name="api_host_fallback">Резервен хост на API</string>
+    <string name="api_host_fallback_desc">Използване на youtubei.googleapis.com, когато www.youtube.com не отговаря</string>
+    <string name="api_timeout">Таймаут на заявката</string>
+    <string name="api_timeout_seconds">%d сек</string>
+    <string name="api_retries">Брой опити</string>
+    <string name="api_retries_count">Опити: %d</string>
+    <string name="api_cache">Кеш</string>
+    <string name="api_cache_enabled">Кеширане на отговорите на API</string>
+    <string name="api_cache_enabled_desc">Съхраняване на обработените отговори в паметта за кратко време</string>
+    <string name="api_cache_ttl">Време на кеша</string>
+    <string name="api_cache_ttl_min">%d мин</string>
+    <string name="api_test_connection">Тестване на новото API</string>
+    <string name="api_test_running">Проверка на API на YouTube…</string>
+    <string name="api_test_ok">Връзката с API работи</string>
+    <string name="api_test_failed">Връзката с API е неуспешна</string>
+    <string name="api_video_ai_label">Създадено с ИИ</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

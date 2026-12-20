@@ -763,4 +763,33 @@
         <item quantity="one">%s segon</item>
         <item quantity="other">%s segons</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Nucli de l\'API</string>
+    <string name="api_core_enabled">Utilitzar el nou nucli de l\'API</string>
+    <string name="api_core_enabled_desc">Utilitzar SmartTubeCore per a funcions compatibles: descripcions, etiquetes d\'IA, prova de connexió</string>
+    <string name="api_prefer_direct_urls">Preferir URL directes dels vídeos</string>
+    <string name="api_prefer_direct_urls_desc">Utilitzar els clients alternatius IOS i ANDROID_VR quan el client ANDROID només retorna SABR</string>
+    <string name="api_show_ai_label">Mostrar etiqueta d\'IA</string>
+    <string name="api_show_ai_label_desc">Mostrar l\'avís «Creat amb IA» a la informació del vídeo</string>
+    <string name="api_network">Xarxa i reintents</string>
+    <string name="api_host_fallback">Amfitrió API alternatiu</string>
+    <string name="api_host_fallback_desc">Utilitzar youtubei.googleapis.com quan www.youtube.com falla</string>
+    <string name="api_timeout">Temps d\'espera de la sol·licitud</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Nombre d\'intents</string>
+    <string name="api_retries_count">%d intents</string>
+    <string name="api_cache">Memòria cau</string>
+    <string name="api_cache_enabled">Desar les respostes de l\'API a la memòria cau</string>
+    <string name="api_cache_enabled_desc">Mantenir les respostes processades en memòria durant poc temps</string>
+    <string name="api_cache_ttl">Durada de la memòria cau</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Provar la nova API</string>
+    <string name="api_test_running">S\'està comprovant l\'API de YouTube…</string>
+    <string name="api_test_ok">La connexió amb l\'API funciona</string>
+    <string name="api_test_failed">Error de connexió amb l\'API</string>
+    <string name="api_video_ai_label">Creat amb IA</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

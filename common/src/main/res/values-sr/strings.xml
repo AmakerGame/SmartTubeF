@@ -765,4 +765,33 @@
         <item quantity="few">%s секунде</item>
         <item quantity="other">%s секунди</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Језгро API-ја</string>
+    <string name="api_core_enabled">Користи ново језгро API-ја</string>
+    <string name="api_core_enabled_desc">Користи SmartTubeCore за компатибилне функције: описе, ознаке вештачке интелигенције, тест везе</string>
+    <string name="api_prefer_direct_urls">Дај предност директним URL-овима видео записа</string>
+    <string name="api_prefer_direct_urls_desc">Користи резервне клијенте IOS и ANDROID_VR када клијент ANDROID враћа само SABR</string>
+    <string name="api_show_ai_label">Прикажи ознаку вештачке интелигенције</string>
+    <string name="api_show_ai_label_desc">Прикажи напомену „Направљено помоћу вештачке интелигенције“ у подацима о видеу</string>
+    <string name="api_network">Мрежа и поновне покушаје</string>
+    <string name="api_host_fallback">Резервни хост API-ја</string>
+    <string name="api_host_fallback_desc">Користи youtubei.googleapis.com када www.youtube.com не ради</string>
+    <string name="api_timeout">Истек времена захтева</string>
+    <string name="api_timeout_seconds">%d с</string>
+    <string name="api_retries">Број покушаја</string>
+    <string name="api_retries_count">Покушаја: %d</string>
+    <string name="api_cache">Кеш</string>
+    <string name="api_cache_enabled">Кеширај одговоре API-ја</string>
+    <string name="api_cache_enabled_desc">Кратко чувај обрађене одговоре у меморији</string>
+    <string name="api_cache_ttl">Време кеша</string>
+    <string name="api_cache_ttl_min">%d мин</string>
+    <string name="api_test_connection">Тестирај нови API</string>
+    <string name="api_test_running">Провера YouTube API-ја…</string>
+    <string name="api_test_ok">Веза са API-јем ради</string>
+    <string name="api_test_failed">Веза са API-јем није успела</string>
+    <string name="api_video_ai_label">Направљено помоћу вештачке интелигенције</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

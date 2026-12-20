@@ -763,4 +763,33 @@
         <item quantity="one">%s sekunti</item>
         <item quantity="other">%s sekuntia</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API-ydin</string>
+    <string name="api_core_enabled">Käytä uutta API-ydintä</string>
+    <string name="api_core_enabled_desc">Käytä SmartTubeCorea yhteensopiviin toimintoihin: kuvaukset, tekoälymerkinnät, yhteystesti</string>
+    <string name="api_prefer_direct_urls">Suosi suoria video-URL-osoitteita</string>
+    <string name="api_prefer_direct_urls_desc">Käytä varaklienttejä IOS ja ANDROID_VR, kun ANDROID-asiakas palauttaa vain SABR:n</string>
+    <string name="api_show_ai_label">Näytä tekoälymerkintä</string>
+    <string name="api_show_ai_label_desc">Näytä ”Luo tekoälyllä” -merkintä videon tiedoissa</string>
+    <string name="api_network">Verkko ja uudelleenyritykset</string>
+    <string name="api_host_fallback">Varapalvelin API:lle</string>
+    <string name="api_host_fallback_desc">Käytä youtubei.googleapis.com-palvelinta, jos www.youtube.com ei toimi</string>
+    <string name="api_timeout">Pyynnön aikakatkaisu</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Yritysten määrä</string>
+    <string name="api_retries_count">%d yritystä</string>
+    <string name="api_cache">Välimuisti</string>
+    <string name="api_cache_enabled">Tallenna API-vastaukset välimuistiin</string>
+    <string name="api_cache_enabled_desc">Säilytä käsitellyt vastaukset hetken muistissa</string>
+    <string name="api_cache_ttl">Välimuistin kesto</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Testaa uusi API</string>
+    <string name="api_test_running">Tarkistetaan YouTube-API:a…</string>
+    <string name="api_test_ok">API-yhteys toimii</string>
+    <string name="api_test_failed">API-yhteyden muodostus epäonnistui</string>
+    <string name="api_video_ai_label">Luo tekoälyllä</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

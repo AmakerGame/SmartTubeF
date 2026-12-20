@@ -767,4 +767,33 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
         <item quantity="one">שנייה אחת</item>
         <item quantity="other">%s שניות</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">ליבת API</string>
+    <string name="api_core_enabled">השתמש בליבת ה-API החדשה</string>
+    <string name="api_core_enabled_desc">השתמש ב-SmartTubeCore לתכונות תואמות: תיאורים, תגיות AI, בדיקת חיבור</string>
+    <string name="api_prefer_direct_urls">העדף כתובות URL ישירות של סרטונים</string>
+    <string name="api_prefer_direct_urls_desc">השתמש בלקוחות הגיבוי IOS ו-ANDROID_VR כאשר לקוח ANDROID מחזיר רק SABR</string>
+    <string name="api_show_ai_label">הצג תגית AI</string>
+    <string name="api_show_ai_label_desc">הצג את ההצהרה \"נוצר באמצעות AI\" בפרטי הסרטון</string>
+    <string name="api_network">רשת וניסיונות חוזרים</string>
+    <string name="api_host_fallback">שרת API חלופי</string>
+    <string name="api_host_fallback_desc">השתמש ב-youtubei.googleapis.com כאשר www.youtube.com נכשל</string>
+    <string name="api_timeout">פסק זמן לבקשה</string>
+    <string name="api_timeout_seconds">%d שנ׳</string>
+    <string name="api_retries">מספר ניסיונות</string>
+    <string name="api_retries_count">%d ניסיונות</string>
+    <string name="api_cache">מטמון</string>
+    <string name="api_cache_enabled">שמור תשובות API במטמון</string>
+    <string name="api_cache_enabled_desc">שמור תשובות מעובדות בזיכרון לזמן קצר</string>
+    <string name="api_cache_ttl">משך המטמון</string>
+    <string name="api_cache_ttl_min">%d דק׳</string>
+    <string name="api_test_connection">בדוק את ה-API החדש</string>
+    <string name="api_test_running">בודק את API של YouTube…</string>
+    <string name="api_test_ok">חיבור ה-API עובד</string>
+    <string name="api_test_failed">חיבור ה-API נכשל</string>
+    <string name="api_video_ai_label">נוצר באמצעות AI</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

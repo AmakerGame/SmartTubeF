@@ -761,4 +761,33 @@
     <plurals name="seconds">
         <item quantity="other">%s 秒</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API コア</string>
+    <string name="api_core_enabled">新しい API コアを使用</string>
+    <string name="api_core_enabled_desc">互換機能に SmartTubeCore を使用：説明、AI ラベル、接続テスト</string>
+    <string name="api_prefer_direct_urls">直接の動画 URL を優先</string>
+    <string name="api_prefer_direct_urls_desc">ANDROID クライアントが SABR のみを返す場合、IOS と ANDROID_VR のフォールバック クライアントを使用</string>
+    <string name="api_show_ai_label">AI ラベルを表示</string>
+    <string name="api_show_ai_label_desc">動画情報に「AI で作成」の表示を表示</string>
+    <string name="api_network">ネットワークと再試行</string>
+    <string name="api_host_fallback">予備の API ホスト</string>
+    <string name="api_host_fallback_desc">www.youtube.com が失敗した場合に youtubei.googleapis.com を使用</string>
+    <string name="api_timeout">リクエストのタイムアウト</string>
+    <string name="api_timeout_seconds">%d 秒</string>
+    <string name="api_retries">試行回数</string>
+    <string name="api_retries_count">%d 回</string>
+    <string name="api_cache">キャッシュ</string>
+    <string name="api_cache_enabled">API の応答をキャッシュ</string>
+    <string name="api_cache_enabled_desc">処理済みの応答を短時間メモリに保持</string>
+    <string name="api_cache_ttl">キャッシュ時間</string>
+    <string name="api_cache_ttl_min">%d 分</string>
+    <string name="api_test_connection">新しい API をテスト</string>
+    <string name="api_test_running">YouTube API を確認中…</string>
+    <string name="api_test_ok">API 接続は正常です</string>
+    <string name="api_test_failed">API 接続に失敗しました</string>
+    <string name="api_video_ai_label">AI で作成</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

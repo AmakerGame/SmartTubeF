@@ -763,4 +763,33 @@
         <item quantity="one">%s δευτερόλεπτο</item>
         <item quantity="other">%s δευτερόλεπτα</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Πυρήνας API</string>
+    <string name="api_core_enabled">Χρήση του νέου πυρήνα API</string>
+    <string name="api_core_enabled_desc">Χρήση του SmartTubeCore για συμβατές λειτουργίες: περιγραφές, ετικέτες AI, δοκιμή σύνδεσης</string>
+    <string name="api_prefer_direct_urls">Προτίμηση απευθείας URL βίντεο</string>
+    <string name="api_prefer_direct_urls_desc">Χρήση των εφεδρικών πελατών IOS και ANDROID_VR όταν ο πελάτης ANDROID επιστρέφει μόνο SABR</string>
+    <string name="api_show_ai_label">Εμφάνιση ετικέτας AI</string>
+    <string name="api_show_ai_label_desc">Εμφάνιση της ένδειξης «Δημιουργήθηκε με AI» στις πληροφορίες βίντεο</string>
+    <string name="api_network">Δίκτυο και επαναλήψεις</string>
+    <string name="api_host_fallback">Εφεδρικός κεντρικός υπολογιστής API</string>
+    <string name="api_host_fallback_desc">Χρήση του youtubei.googleapis.com όταν αποτυγχάνει το www.youtube.com</string>
+    <string name="api_timeout">Χρονικό όριο αιτήματος</string>
+    <string name="api_timeout_seconds">%d δευτ.</string>
+    <string name="api_retries">Αριθμός προσπαθειών</string>
+    <string name="api_retries_count">%d προσπάθειες</string>
+    <string name="api_cache">Προσωρινή μνήμη</string>
+    <string name="api_cache_enabled">Αποθήκευση απαντήσεων API στην προσωρινή μνήμη</string>
+    <string name="api_cache_enabled_desc">Διατήρηση των επεξεργασμένων απαντήσεων στη μνήμη για λίγο</string>
+    <string name="api_cache_ttl">Διάρκεια προσωρινής μνήμης</string>
+    <string name="api_cache_ttl_min">%d λεπ.</string>
+    <string name="api_test_connection">Δοκιμή νέου API</string>
+    <string name="api_test_running">Έλεγχος του API του YouTube…</string>
+    <string name="api_test_ok">Η σύνδεση με το API λειτουργεί</string>
+    <string name="api_test_failed">Αποτυχία σύνδεσης με το API</string>
+    <string name="api_video_ai_label">Δημιουργήθηκε με AI</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

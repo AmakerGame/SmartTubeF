@@ -763,4 +763,33 @@
         <item quantity="one">%s secondo</item>
         <item quantity="other">%s secondi</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Nucleo API</string>
+    <string name="api_core_enabled">Usa il nuovo nucleo API</string>
+    <string name="api_core_enabled_desc">Usa SmartTubeCore per le funzioni compatibili: descrizioni, etichette IA, test di connessione</string>
+    <string name="api_prefer_direct_urls">Preferisci URL diretti dei video</string>
+    <string name="api_prefer_direct_urls_desc">Usa i client di riserva IOS e ANDROID_VR quando il client ANDROID restituisce solo SABR</string>
+    <string name="api_show_ai_label">Mostra etichetta IA</string>
+    <string name="api_show_ai_label_desc">Mostra l\'avviso \"Creato con l\'IA\" nelle informazioni sul video</string>
+    <string name="api_network">Rete e nuovi tentativi</string>
+    <string name="api_host_fallback">Host API di riserva</string>
+    <string name="api_host_fallback_desc">Usa youtubei.googleapis.com quando www.youtube.com non funziona</string>
+    <string name="api_timeout">Timeout della richiesta</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Numero di tentativi</string>
+    <string name="api_retries_count">%d tentativi</string>
+    <string name="api_cache">Cache</string>
+    <string name="api_cache_enabled">Memorizza nella cache le risposte API</string>
+    <string name="api_cache_enabled_desc">Mantieni in memoria per breve tempo le risposte elaborate</string>
+    <string name="api_cache_ttl">Durata della cache</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Testa la nuova API</string>
+    <string name="api_test_running">Verifica dell\'API YouTube…</string>
+    <string name="api_test_ok">Connessione API funzionante</string>
+    <string name="api_test_failed">Connessione API non riuscita</string>
+    <string name="api_video_ai_label">Creato con l\'IA</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

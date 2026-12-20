@@ -763,4 +763,33 @@
         <item quantity="one">%s sekund</item>
         <item quantity="other">%s sekunder</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API-kjerne</string>
+    <string name="api_core_enabled">Bruk ny API-kjerne</string>
+    <string name="api_core_enabled_desc">Bruk SmartTubeCore for kompatible funksjoner: beskrivelser, AI-merker, tilkoblingstest</string>
+    <string name="api_prefer_direct_urls">Foretrekk direkte video-URL-er</string>
+    <string name="api_prefer_direct_urls_desc">Bruk reserveklientene IOS og ANDROID_VR når ANDROID-klienten bare returnerer SABR</string>
+    <string name="api_show_ai_label">Vis AI-merke</string>
+    <string name="api_show_ai_label_desc">Vis merket «Laget med AI» i videoinformasjonen</string>
+    <string name="api_network">Nettverk og nye forsøk</string>
+    <string name="api_host_fallback">Reserve-API-vert</string>
+    <string name="api_host_fallback_desc">Bruk youtubei.googleapis.com når www.youtube.com feiler</string>
+    <string name="api_timeout">Tidsavbrudd for forespørsel</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Antall forsøk</string>
+    <string name="api_retries_count">%d forsøk</string>
+    <string name="api_cache">Cache</string>
+    <string name="api_cache_enabled">Bufre API-svar</string>
+    <string name="api_cache_enabled_desc">Behold behandlede svar i minnet en kort stund</string>
+    <string name="api_cache_ttl">Cachetid</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Test nytt API</string>
+    <string name="api_test_running">Sjekker YouTube-API…</string>
+    <string name="api_test_ok">API-tilkoblingen fungerer</string>
+    <string name="api_test_failed">API-tilkoblingen mislyktes</string>
+    <string name="api_video_ai_label">Laget med AI</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

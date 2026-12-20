@@ -293,7 +293,7 @@
     <string name="card_text_scroll_factor">Hitrost pomikanja besedila na karticah</string>
     <string name="content_block_notify_dialog">Okno za potrditev</string>
     <string name="content_block_intro">Uvodna špica/vmesna špica</string>
-    <string name="content_block_outro">Endcards/credits</string>
+    <string name="content_block_outro">Zaključne kartice/zasluge</string>
     <string name="action_playlist_add">Dodaj na seznam predvajanja</string>
     <string name="keyboard_auto_show">Samodejno prikaži tipkovnico</string>
     <string name="not_supported_by_device">Naprava te funkcije ne podpira</string>
@@ -767,4 +767,33 @@
         <item quantity="few">%s sekunde</item>
         <item quantity="other">%s sekund</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Jedro API</string>
+    <string name="api_core_enabled">Uporabljaj novo jedro API</string>
+    <string name="api_core_enabled_desc">Uporabljaj SmartTubeCore za združljive funkcije: opisi, oznake AI, preizkus povezave</string>
+    <string name="api_prefer_direct_urls">Prednost neposrednim URL-jem videoposnetkov</string>
+    <string name="api_prefer_direct_urls_desc">Uporabljaj rezervne odjemalce IOS in ANDROID_VR, ko odjemalec ANDROID vrne samo SABR</string>
+    <string name="api_show_ai_label">Prikaži oznako AI</string>
+    <string name="api_show_ai_label_desc">Prikaži obvestilo »Ustvarjeno z umetno inteligenco« v informacijah o videu</string>
+    <string name="api_network">Omrežje in ponovitve</string>
+    <string name="api_host_fallback">Rezervni gostitelj API</string>
+    <string name="api_host_fallback_desc">Uporabljaj youtubei.googleapis.com, ko www.youtube.com ne deluje</string>
+    <string name="api_timeout">Časovna omejitev zahteve</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Število poskusov</string>
+    <string name="api_retries_count">Poskusov: %d</string>
+    <string name="api_cache">Predpomnilnik</string>
+    <string name="api_cache_enabled">Predpomni odgovore API</string>
+    <string name="api_cache_enabled_desc">Kratek čas hrani obdelane odgovore v pomnilniku</string>
+    <string name="api_cache_ttl">Čas predpomnjenja</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Preizkusi novi API</string>
+    <string name="api_test_running">Preverjanje API YouTube…</string>
+    <string name="api_test_ok">Povezava z API deluje</string>
+    <string name="api_test_failed">Povezava z API ni uspela</string>
+    <string name="api_video_ai_label">Ustvarjeno z umetno inteligenco</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

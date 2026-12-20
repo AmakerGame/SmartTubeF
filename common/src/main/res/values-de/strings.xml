@@ -733,7 +733,7 @@
     <string name="queue_respects_playback_mode">Warteschlange berücksichtigt Wiedergabemodus</string>
     <string name="ignore_short_segments">Kurze Segmente ignorieren</string>
     <string name="install_bridge">ATV/Amazon Bridge installieren</string>
-    <string name="fix_empty_subs_and_channels">Fix empty Subscriptions and Channels</string>
+    <string name="fix_empty_subs_and_channels">Leere Abonnements und Kanäle reparieren</string>
     <string name="local_backup_not_supported">Die automatische Sicherung auf Android TV 11+ wird aufgrund von Systembeschränkungen nicht unterstützt. Verwenden Sie stattdessen GDrive.</string>
     <string name="rounded_card_corners">Abgerundete Kartenecken</string>
     <string name="app_restore_desc">HINWEIS: Die Zip-Sicherungsdatei sollte manuell oder über den Dateimanager in diesen Ordner kopiert werden; verwenden Sie dazu die Option \'Öffnen mit\'</string>
@@ -763,4 +763,33 @@
         <item quantity="one">%s Sekunde</item>
         <item quantity="other">%s Sekunden</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API-Kern</string>
+    <string name="api_core_enabled">Neuen API-Kern verwenden</string>
+    <string name="api_core_enabled_desc">SmartTubeCore für kompatible Funktionen verwenden: Beschreibungen, KI-Kennzeichnungen, Verbindungstest</string>
+    <string name="api_prefer_direct_urls">Direkte Video-URLs bevorzugen</string>
+    <string name="api_prefer_direct_urls_desc">Ersatzclients IOS und ANDROID_VR verwenden, wenn der ANDROID-Client nur SABR liefert</string>
+    <string name="api_show_ai_label">KI-Kennzeichnung anzeigen</string>
+    <string name="api_show_ai_label_desc">Hinweis „Mit KI erstellt“ in den Videoinformationen anzeigen</string>
+    <string name="api_network">Netzwerk und Wiederholungen</string>
+    <string name="api_host_fallback">Ersatz-API-Host</string>
+    <string name="api_host_fallback_desc">youtubei.googleapis.com verwenden, wenn www.youtube.com ausfällt</string>
+    <string name="api_timeout">Zeitlimit für Anfragen</string>
+    <string name="api_timeout_seconds">%d Sek.</string>
+    <string name="api_retries">Anzahl der Versuche</string>
+    <string name="api_retries_count">%d Versuche</string>
+    <string name="api_cache">Cache</string>
+    <string name="api_cache_enabled">API-Antworten zwischenspeichern</string>
+    <string name="api_cache_enabled_desc">Verarbeitete Antworten kurzzeitig im Speicher halten</string>
+    <string name="api_cache_ttl">Cache-Dauer</string>
+    <string name="api_cache_ttl_min">%d Min.</string>
+    <string name="api_test_connection">Neues API testen</string>
+    <string name="api_test_running">YouTube-API wird geprüft…</string>
+    <string name="api_test_ok">API-Verbindung funktioniert</string>
+    <string name="api_test_failed">API-Verbindung fehlgeschlagen</string>
+    <string name="api_video_ai_label">Mit KI erstellt</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

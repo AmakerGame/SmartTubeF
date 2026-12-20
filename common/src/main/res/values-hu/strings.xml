@@ -175,7 +175,7 @@
     <string name="content_block_categories">Kategóriák</string>
     <string name="content_block_sponsor">Sponsor</string>
     <string name="content_block_intro">Szünet / intro animáció</string>
-    <string name="content_block_outro">Endcards/credits</string>
+    <string name="content_block_outro">Zárókártyák/kreditek</string>
     <string name="content_block_interaction">Interakció emlékeztető (feliratkozás)</string>
     <string name="content_block_self_promo">Fizetetlen / önreklám</string>
     <string name="content_block_music_off_topic">A klip nem zenei része</string>
@@ -763,4 +763,33 @@
         <item quantity="one">%s másodperc</item>
         <item quantity="other">%s másodperc</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API-mag</string>
+    <string name="api_core_enabled">Az új API-mag használata</string>
+    <string name="api_core_enabled_desc">A SmartTubeCore használata kompatibilis funkciókhoz: leírások, AI-címkék, kapcsolatteszt</string>
+    <string name="api_prefer_direct_urls">Közvetlen videó-URL-ek előnyben részesítése</string>
+    <string name="api_prefer_direct_urls_desc">Az IOS és ANDROID_VR tartalék kliensek használata, ha az ANDROID kliens csak SABR-t ad vissza</string>
+    <string name="api_show_ai_label">AI-címke megjelenítése</string>
+    <string name="api_show_ai_label_desc">A „AI-val készült” jelzés megjelenítése a videó adataiban</string>
+    <string name="api_network">Hálózat és újrapróbálkozások</string>
+    <string name="api_host_fallback">Tartalék API-kiszolgáló</string>
+    <string name="api_host_fallback_desc">A youtubei.googleapis.com használata, ha a www.youtube.com nem válaszol</string>
+    <string name="api_timeout">Kérés időtúllépése</string>
+    <string name="api_timeout_seconds">%d mp</string>
+    <string name="api_retries">Próbálkozások száma</string>
+    <string name="api_retries_count">%d próbálkozás</string>
+    <string name="api_cache">Gyorsítótár</string>
+    <string name="api_cache_enabled">API-válaszok gyorsítótárazása</string>
+    <string name="api_cache_enabled_desc">A feldolgozott válaszok rövid ideig tartása a memóriában</string>
+    <string name="api_cache_ttl">Gyorsítótár időtartama</string>
+    <string name="api_cache_ttl_min">%d perc</string>
+    <string name="api_test_connection">Az új API tesztelése</string>
+    <string name="api_test_running">YouTube API ellenőrzése…</string>
+    <string name="api_test_ok">Az API-kapcsolat működik</string>
+    <string name="api_test_failed">Az API-kapcsolat sikertelen</string>
+    <string name="api_video_ai_label">AI-val készült</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

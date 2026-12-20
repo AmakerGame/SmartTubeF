@@ -770,4 +770,33 @@
         <item quantity="many">%s секунд</item>
         <item quantity="other">%s секунды</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Ядро API</string>
+    <string name="api_core_enabled">Использовать новое ядро API</string>
+    <string name="api_core_enabled_desc">Использовать SmartTubeCore для совместимых функций: описания, метки ИИ, проверка соединения</string>
+    <string name="api_prefer_direct_urls">Предпочитать прямые ссылки на видео</string>
+    <string name="api_prefer_direct_urls_desc">Использовать резервные клиенты IOS и ANDROID_VR, когда клиент ANDROID возвращает только SABR</string>
+    <string name="api_show_ai_label">Показывать метку ИИ</string>
+    <string name="api_show_ai_label_desc">Показывать пометку «Создано с помощью ИИ» в сведениях о видео</string>
+    <string name="api_network">Сеть и повторы</string>
+    <string name="api_host_fallback">Резервный узел API</string>
+    <string name="api_host_fallback_desc">Использовать youtubei.googleapis.com, если www.youtube.com не отвечает</string>
+    <string name="api_timeout">Тайм-аут запроса</string>
+    <string name="api_timeout_seconds">%d с</string>
+    <string name="api_retries">Число попыток</string>
+    <string name="api_retries_count">Попыток: %d</string>
+    <string name="api_cache">Кэш</string>
+    <string name="api_cache_enabled">Кэшировать ответы API</string>
+    <string name="api_cache_enabled_desc">Хранить разобранные ответы в памяти короткое время</string>
+    <string name="api_cache_ttl">Время кэширования</string>
+    <string name="api_cache_ttl_min">%d мин</string>
+    <string name="api_test_connection">Проверить новое API</string>
+    <string name="api_test_running">Проверка API YouTube…</string>
+    <string name="api_test_ok">Соединение с API работает</string>
+    <string name="api_test_failed">Ошибка соединения с API</string>
+    <string name="api_video_ai_label">Создано с помощью ИИ</string>
+    <string name="api_ai_badge">ИИ</string>
+    <string name="ai_badge_on_cards">Значок ИИ на карточках видео</string>
+    <string name="ai_badge_in_player">Значок ИИ в плеере (описание)</string>
 </resources>

@@ -358,7 +358,7 @@
     <string name="proxy_host_hint">Proxy-hostnaam of IP</string>
     <string name="proxy_username_hint">Proxy gebruikersnaam</string>
     <string name="proxy_password_hint">Proxy wachtwoord</string>
-    <string name="proxy_type">Proxy Type</string>
+    <string name="proxy_type">Proxytype</string>
     <string name="enable_web_proxy">Gebruik Web Proxy</string>
     <string name="proxy_not_supported">Gebruik Web Proxy (Heeft Android 4.4+ nodig)</string>
     <string name="proxy_test_btn">Test</string>
@@ -375,7 +375,7 @@
     <string name="proxy_test_status">Status#%d: %s %d %s</string>
     <string name="openvpn_config_address_hint">Adres configuratiebestand (*.ovpn)</string>
     <string name="enable_openvpn">Gebruik OpenVPN</string>
-    <string name="openvpn_settings_title">OpenVPN Settings</string>
+    <string name="openvpn_settings_title">OpenVPN-instellingen</string>
     <string name="openvpn_application_aborted">Corrigeer eerst de OpenVPN-instellingen.</string>
     <string name="openvpn_test_aborted">Test afgebroken, corrigeer eerst de OpenVPN-instellingen.</string>
     <string name="openvpn_address_invalid">OpenVPN-configuratieadres niet ingesteld.</string>
@@ -763,4 +763,33 @@
         <item quantity="one">%s seconde</item>
         <item quantity="other">%s seconden</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API-kern</string>
+    <string name="api_core_enabled">Nieuwe API-kern gebruiken</string>
+    <string name="api_core_enabled_desc">SmartTubeCore gebruiken voor compatibele functies: beschrijvingen, AI-labels, verbindingstest</string>
+    <string name="api_prefer_direct_urls">Directe video-URL\'s verkiezen</string>
+    <string name="api_prefer_direct_urls_desc">IOS- en ANDROID_VR-fallbackclients gebruiken wanneer de ANDROID-client alleen SABR teruggeeft</string>
+    <string name="api_show_ai_label">AI-label tonen</string>
+    <string name="api_show_ai_label_desc">Melding \'Gemaakt met AI\' tonen in de video-informatie</string>
+    <string name="api_network">Netwerk en nieuwe pogingen</string>
+    <string name="api_host_fallback">Fallback-API-host</string>
+    <string name="api_host_fallback_desc">youtubei.googleapis.com gebruiken wanneer www.youtube.com niet werkt</string>
+    <string name="api_timeout">Time-out voor verzoeken</string>
+    <string name="api_timeout_seconds">%d sec</string>
+    <string name="api_retries">Aantal pogingen</string>
+    <string name="api_retries_count">%d pogingen</string>
+    <string name="api_cache">Cache</string>
+    <string name="api_cache_enabled">API-antwoorden cachen</string>
+    <string name="api_cache_enabled_desc">Verwerkte antwoorden korte tijd in het geheugen bewaren</string>
+    <string name="api_cache_ttl">Cacheduur</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Nieuwe API testen</string>
+    <string name="api_test_running">YouTube-API wordt gecontroleerd…</string>
+    <string name="api_test_ok">API-verbinding werkt</string>
+    <string name="api_test_failed">API-verbinding mislukt</string>
+    <string name="api_video_ai_label">Gemaakt met AI</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

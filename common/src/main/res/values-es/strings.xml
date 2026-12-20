@@ -763,4 +763,33 @@
         <item quantity="one">%s segundo</item>
         <item quantity="other">%s segundos</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Núcleo de API</string>
+    <string name="api_core_enabled">Usar el nuevo núcleo de API</string>
+    <string name="api_core_enabled_desc">Usar SmartTubeCore para funciones compatibles: descripciones, etiquetas de IA, prueba de conexión</string>
+    <string name="api_prefer_direct_urls">Preferir URL directas de vídeo</string>
+    <string name="api_prefer_direct_urls_desc">Usar los clientes alternativos IOS y ANDROID_VR cuando el cliente ANDROID solo devuelve SABR</string>
+    <string name="api_show_ai_label">Mostrar etiqueta de IA</string>
+    <string name="api_show_ai_label_desc">Mostrar el aviso «Creado con IA» en la información del vídeo</string>
+    <string name="api_network">Red y reintentos</string>
+    <string name="api_host_fallback">Host de API alternativo</string>
+    <string name="api_host_fallback_desc">Usar youtubei.googleapis.com cuando www.youtube.com falle</string>
+    <string name="api_timeout">Tiempo de espera de la solicitud</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Número de intentos</string>
+    <string name="api_retries_count">%d intentos</string>
+    <string name="api_cache">Caché</string>
+    <string name="api_cache_enabled">Almacenar en caché las respuestas de la API</string>
+    <string name="api_cache_enabled_desc">Mantener las respuestas procesadas en memoria durante un tiempo breve</string>
+    <string name="api_cache_ttl">Duración de la caché</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Probar la nueva API</string>
+    <string name="api_test_running">Comprobando la API de YouTube…</string>
+    <string name="api_test_ok">La conexión a la API funciona</string>
+    <string name="api_test_failed">Error de conexión a la API</string>
+    <string name="api_video_ai_label">Creado con IA</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

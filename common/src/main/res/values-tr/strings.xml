@@ -763,4 +763,33 @@
         <item quantity="one">%s saniye</item>
         <item quantity="other">%s saniye</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API çekirdeği</string>
+    <string name="api_core_enabled">Yeni API çekirdeğini kullan</string>
+    <string name="api_core_enabled_desc">Uyumlu özellikler için SmartTubeCore kullan: açıklamalar, yapay zekâ etiketleri, bağlantı testi</string>
+    <string name="api_prefer_direct_urls">Doğrudan video URL\'lerini tercih et</string>
+    <string name="api_prefer_direct_urls_desc">ANDROID istemcisi yalnızca SABR döndürdüğünde IOS ve ANDROID_VR yedek istemcilerini kullan</string>
+    <string name="api_show_ai_label">Yapay zekâ etiketini göster</string>
+    <string name="api_show_ai_label_desc">Video bilgisinde \"Yapay zekâ ile oluşturuldu\" ibaresini göster</string>
+    <string name="api_network">Ağ ve yeniden denemeler</string>
+    <string name="api_host_fallback">Yedek API sunucusu</string>
+    <string name="api_host_fallback_desc">www.youtube.com başarısız olduğunda youtubei.googleapis.com kullan</string>
+    <string name="api_timeout">İstek zaman aşımı</string>
+    <string name="api_timeout_seconds">%d sn</string>
+    <string name="api_retries">Deneme sayısı</string>
+    <string name="api_retries_count">%d deneme</string>
+    <string name="api_cache">Önbellek</string>
+    <string name="api_cache_enabled">API yanıtlarını önbelleğe al</string>
+    <string name="api_cache_enabled_desc">İşlenmiş yanıtları kısa süre bellekte tut</string>
+    <string name="api_cache_ttl">Önbellek süresi</string>
+    <string name="api_cache_ttl_min">%d dk</string>
+    <string name="api_test_connection">Yeni API\'yi test et</string>
+    <string name="api_test_running">YouTube API kontrol ediliyor…</string>
+    <string name="api_test_ok">API bağlantısı çalışıyor</string>
+    <string name="api_test_failed">API bağlantısı başarısız</string>
+    <string name="api_video_ai_label">Yapay zekâ ile oluşturuldu</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

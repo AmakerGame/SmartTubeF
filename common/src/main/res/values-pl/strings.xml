@@ -767,4 +767,33 @@
         <item quantity="many">%s sekund</item>
         <item quantity="other">%s sekundy</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Rdzeń API</string>
+    <string name="api_core_enabled">Używaj nowego rdzenia API</string>
+    <string name="api_core_enabled_desc">Używaj SmartTubeCore dla zgodnych funkcji: opisy, oznaczenia AI, test połączenia</string>
+    <string name="api_prefer_direct_urls">Preferuj bezpośrednie adresy URL filmów</string>
+    <string name="api_prefer_direct_urls_desc">Używaj zapasowych klientów IOS i ANDROID_VR, gdy klient ANDROID zwraca tylko SABR</string>
+    <string name="api_show_ai_label">Pokazuj oznaczenie AI</string>
+    <string name="api_show_ai_label_desc">Pokazuj informację „Utworzono za pomocą AI” w szczegółach filmu</string>
+    <string name="api_network">Sieć i ponowienia</string>
+    <string name="api_host_fallback">Zapasowy host API</string>
+    <string name="api_host_fallback_desc">Używaj youtubei.googleapis.com, gdy www.youtube.com nie działa</string>
+    <string name="api_timeout">Limit czasu żądania</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Liczba prób</string>
+    <string name="api_retries_count">Prób: %d</string>
+    <string name="api_cache">Pamięć podręczna</string>
+    <string name="api_cache_enabled">Buforuj odpowiedzi API</string>
+    <string name="api_cache_enabled_desc">Przechowuj przetworzone odpowiedzi w pamięci przez krótki czas</string>
+    <string name="api_cache_ttl">Czas buforowania</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Testuj nowe API</string>
+    <string name="api_test_running">Sprawdzanie API YouTube…</string>
+    <string name="api_test_ok">Połączenie z API działa</string>
+    <string name="api_test_failed">Nie udało się połączyć z API</string>
+    <string name="api_video_ai_label">Utworzono za pomocą AI</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

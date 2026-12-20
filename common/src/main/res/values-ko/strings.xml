@@ -761,4 +761,33 @@
     <plurals name="seconds">
         <item quantity="other">%s 초</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API 코어</string>
+    <string name="api_core_enabled">새 API 코어 사용</string>
+    <string name="api_core_enabled_desc">호환 기능에 SmartTubeCore 사용: 설명, AI 라벨, 연결 테스트</string>
+    <string name="api_prefer_direct_urls">직접 동영상 URL 우선</string>
+    <string name="api_prefer_direct_urls_desc">ANDROID 클라이언트가 SABR만 반환할 때 IOS 및 ANDROID_VR 대체 클라이언트 사용</string>
+    <string name="api_show_ai_label">AI 라벨 표시</string>
+    <string name="api_show_ai_label_desc">동영상 정보에 \"AI로 생성됨\" 표시</string>
+    <string name="api_network">네트워크 및 재시도</string>
+    <string name="api_host_fallback">대체 API 호스트</string>
+    <string name="api_host_fallback_desc">www.youtube.com 실패 시 youtubei.googleapis.com 사용</string>
+    <string name="api_timeout">요청 시간 제한</string>
+    <string name="api_timeout_seconds">%d초</string>
+    <string name="api_retries">시도 횟수</string>
+    <string name="api_retries_count">%d회</string>
+    <string name="api_cache">캐시</string>
+    <string name="api_cache_enabled">API 응답 캐시</string>
+    <string name="api_cache_enabled_desc">처리된 응답을 잠시 메모리에 보관</string>
+    <string name="api_cache_ttl">캐시 시간</string>
+    <string name="api_cache_ttl_min">%d분</string>
+    <string name="api_test_connection">새 API 테스트</string>
+    <string name="api_test_running">YouTube API 확인 중…</string>
+    <string name="api_test_ok">API 연결 정상</string>
+    <string name="api_test_failed">API 연결 실패</string>
+    <string name="api_video_ai_label">AI로 생성됨</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

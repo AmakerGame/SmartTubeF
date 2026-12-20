@@ -692,4 +692,6 @@
     <string name="hide_mixes">پنهان کردن میکس‌ها</string>
     <string name="hide_shorts_from_search">پنهان کردن کوته ویدیوها از نتایج جستجو</string>
     <string name="context_menu_sorting">مرتب‌سازی منوی زمینه</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

@@ -767,4 +767,33 @@
         <item quantity="many">%s sekundy</item>
         <item quantity="other">%s sekúnd</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Jadro API</string>
+    <string name="api_core_enabled">Používať nové jadro API</string>
+    <string name="api_core_enabled_desc">Používať SmartTubeCore na kompatibilné funkcie: popisy, štítky AI, test pripojenia</string>
+    <string name="api_prefer_direct_urls">Uprednostňovať priame adresy URL videí</string>
+    <string name="api_prefer_direct_urls_desc">Používať záložných klientov IOS a ANDROID_VR, keď klient ANDROID vracia iba SABR</string>
+    <string name="api_show_ai_label">Zobrazovať štítok AI</string>
+    <string name="api_show_ai_label_desc">Zobrazovať označenie „Vytvorené s AI“ v informáciách o videu</string>
+    <string name="api_network">Sieť a opakovania</string>
+    <string name="api_host_fallback">Záložný hostiteľ API</string>
+    <string name="api_host_fallback_desc">Používať youtubei.googleapis.com, keď www.youtube.com nefunguje</string>
+    <string name="api_timeout">Časový limit požiadavky</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Počet pokusov</string>
+    <string name="api_retries_count">Pokusov: %d</string>
+    <string name="api_cache">Medzipamäť</string>
+    <string name="api_cache_enabled">Ukladať odpovede API do medzipamäte</string>
+    <string name="api_cache_enabled_desc">Uchovávať spracované odpovede krátky čas v pamäti</string>
+    <string name="api_cache_ttl">Čas medzipamäte</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Otestovať nové API</string>
+    <string name="api_test_running">Kontrola API YouTube…</string>
+    <string name="api_test_ok">Pripojenie k API funguje</string>
+    <string name="api_test_failed">Pripojenie k API zlyhalo</string>
+    <string name="api_video_ai_label">Vytvorené s AI</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

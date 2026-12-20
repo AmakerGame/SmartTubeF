@@ -762,4 +762,33 @@
         <item quantity="one">%s վայրկյան</item>
         <item quantity="other">%s վայրկյան</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API միջուկ</string>
+    <string name="api_core_enabled">Օգտագործել նոր API միջուկը</string>
+    <string name="api_core_enabled_desc">Օգտագործել SmartTubeCore-ը համատեղելի գործառույթների համար՝ նկարագրություններ, AI պիտակներ, կապի ստուգում</string>
+    <string name="api_prefer_direct_urls">Նախընտրել տեսանյութերի ուղիղ URL-ները</string>
+    <string name="api_prefer_direct_urls_desc">Օգտագործել IOS և ANDROID_VR պահուստային հաճախորդները, երբ ANDROID հաճախորդը վերադարձնում է միայն SABR</string>
+    <string name="api_show_ai_label">Ցուցադրել AI պիտակը</string>
+    <string name="api_show_ai_label_desc">Ցուցադրել «Ստեղծված է AI-ով» նշումը տեսանյութի տեղեկատվության մեջ</string>
+    <string name="api_network">Ցանց և կրկնափորձեր</string>
+    <string name="api_host_fallback">Պահուստային API հոսթ</string>
+    <string name="api_host_fallback_desc">Օգտագործել youtubei.googleapis.com-ը, երբ www.youtube.com-ը չի աշխատում</string>
+    <string name="api_timeout">Հարցման ժամանակի սպառում</string>
+    <string name="api_timeout_seconds">%d վրկ</string>
+    <string name="api_retries">Փորձերի քանակ</string>
+    <string name="api_retries_count">%d փորձ</string>
+    <string name="api_cache">Քեշ</string>
+    <string name="api_cache_enabled">Պահել API պատասխանները քեշում</string>
+    <string name="api_cache_enabled_desc">Կարճ ժամանակ պահել մշակված պատասխանները հիշողության մեջ</string>
+    <string name="api_cache_ttl">Քեշի տևողություն</string>
+    <string name="api_cache_ttl_min">%d րոպե</string>
+    <string name="api_test_connection">Փորձարկել նոր API-ն</string>
+    <string name="api_test_running">YouTube API-ի ստուգում…</string>
+    <string name="api_test_ok">API կապը աշխատում է</string>
+    <string name="api_test_failed">API կապը ձախողվեց</string>
+    <string name="api_video_ai_label">Ստեղծված է AI-ով</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

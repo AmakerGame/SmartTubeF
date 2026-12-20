@@ -763,4 +763,33 @@
         <item quantity="one">%s sekund</item>
         <item quantity="other">%s sekundit</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API tuum</string>
+    <string name="api_core_enabled">Kasuta uut API tuuma</string>
+    <string name="api_core_enabled_desc">Kasuta SmartTubeCore\'i ühilduvate funktsioonide jaoks: kirjeldused, AI märgised, ühenduse test</string>
+    <string name="api_prefer_direct_urls">Eelista otseseid video-URL-e</string>
+    <string name="api_prefer_direct_urls_desc">Kasuta varukliente IOS ja ANDROID_VR, kui ANDROIDi klient tagastab ainult SABRi</string>
+    <string name="api_show_ai_label">Kuva AI märgis</string>
+    <string name="api_show_ai_label_desc">Kuva video teabes märge „Loodud AI abil”</string>
+    <string name="api_network">Võrk ja korduskatsed</string>
+    <string name="api_host_fallback">API varuhost</string>
+    <string name="api_host_fallback_desc">Kasuta youtubei.googleapis.com, kui www.youtube.com ei tööta</string>
+    <string name="api_timeout">Päringu ajalõpp</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Katsete arv</string>
+    <string name="api_retries_count">Katseid: %d</string>
+    <string name="api_cache">Vahemälu</string>
+    <string name="api_cache_enabled">Vahemälu API vastused</string>
+    <string name="api_cache_enabled_desc">Hoia töödeldud vastuseid lühikest aega mälus</string>
+    <string name="api_cache_ttl">Vahemälu aeg</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Testi uut API-d</string>
+    <string name="api_test_running">YouTube\'i API kontrollimine…</string>
+    <string name="api_test_ok">API ühendus töötab</string>
+    <string name="api_test_failed">API ühendus ebaõnnestus</string>
+    <string name="api_video_ai_label">Loodud AI abil</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

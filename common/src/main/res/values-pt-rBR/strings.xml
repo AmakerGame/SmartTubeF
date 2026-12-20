@@ -81,7 +81,7 @@
     <string name="player_only_ui">Somente interface</string>
     <string name="player_ui_and_pause">Interface e pausar</string>
     <string name="player_only_pause">Somente pausar</string>
-    <string name="player_toggle_speed">Toggle speed on/off</string>
+    <string name="player_toggle_speed">Alternar velocidade (ligar/desligar)</string>
     <string name="check_for_updates">Verificar se há atualizações</string>
     <string name="update_not_found">Você já está utilizando a versão mais recente</string>
     <string name="update_in_progress">Aguarde…</string>
@@ -589,7 +589,7 @@
     <string name="update_found">Atualização</string>
     <string name="volume_boost_warning">Qualquer configuração acima do limite pode potencialmente danificar os alto-falantes</string>
     <string name="play_video_incognito">Reproduzir de forma anônima</string>
-    <string name="play_from_start">Play from start</string>
+    <string name="play_from_start">Reproduzir desde o início</string>
     <string name="header_kids_home">Crianças</string>
     <string name="player_section_playlist">Utilizar os conteúdos da seção atual como playlist</string>
     <string name="header_trending">Em alta</string>
@@ -763,4 +763,33 @@
         <item quantity="one">%s segundo</item>
         <item quantity="other">%s segundos</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">Núcleo da API</string>
+    <string name="api_core_enabled">Usar o novo núcleo da API</string>
+    <string name="api_core_enabled_desc">Usar o SmartTubeCore para recursos compatíveis: descrições, rótulos de IA, teste de conexão</string>
+    <string name="api_prefer_direct_urls">Preferir URLs diretas dos vídeos</string>
+    <string name="api_prefer_direct_urls_desc">Usar os clientes alternativos IOS e ANDROID_VR quando o cliente ANDROID retorna apenas SABR</string>
+    <string name="api_show_ai_label">Mostrar rótulo de IA</string>
+    <string name="api_show_ai_label_desc">Mostrar o aviso \"Criado com IA\" nas informações do vídeo</string>
+    <string name="api_network">Rede e novas tentativas</string>
+    <string name="api_host_fallback">Host alternativo da API</string>
+    <string name="api_host_fallback_desc">Usar youtubei.googleapis.com quando www.youtube.com falhar</string>
+    <string name="api_timeout">Tempo limite da solicitação</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Número de tentativas</string>
+    <string name="api_retries_count">%d tentativas</string>
+    <string name="api_cache">Cache</string>
+    <string name="api_cache_enabled">Armazenar respostas da API em cache</string>
+    <string name="api_cache_enabled_desc">Manter respostas processadas na memória por pouco tempo</string>
+    <string name="api_cache_ttl">Duração do cache</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Testar a nova API</string>
+    <string name="api_test_running">Verificando a API do YouTube…</string>
+    <string name="api_test_ok">Conexão com a API funcionando</string>
+    <string name="api_test_failed">Falha na conexão com a API</string>
+    <string name="api_video_ai_label">Criado com IA</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

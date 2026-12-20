@@ -22,7 +22,7 @@
     <string name="audio_max_quality">Auto (max kvalitāte)</string>
     <string name="subtitles_disabled">Subtitri ir atspējoti</string>
     <string name="auto_frame_rate">Auto frame rate</string>
-    <string name="frame_rate_correction">Fix fps:\n%s</string>
+    <string name="frame_rate_correction">Labot fps:\n%s</string>
     <string name="category_background_playback">Atskaņošana fonā</string>
     <string name="not_implemented">Nav implementēts</string>
     <string name="option_background_playback_off">Atspējots</string>
@@ -764,4 +764,33 @@
         <item quantity="one">%s sekunde</item>
         <item quantity="other">%s sekundes</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API kodols</string>
+    <string name="api_core_enabled">Izmantot jauno API kodolu</string>
+    <string name="api_core_enabled_desc">Izmantot SmartTubeCore saderīgām funkcijām: apraksti, AI atzīmes, savienojuma pārbaude</string>
+    <string name="api_prefer_direct_urls">Dot priekšroku tiešiem video URL</string>
+    <string name="api_prefer_direct_urls_desc">Izmantot rezerves klientus IOS un ANDROID_VR, ja ANDROID klients atgriež tikai SABR</string>
+    <string name="api_show_ai_label">Rādīt AI atzīmi</string>
+    <string name="api_show_ai_label_desc">Rādīt norādi “Veidots ar AI” video informācijā</string>
+    <string name="api_network">Tīkls un mēģinājumi</string>
+    <string name="api_host_fallback">Rezerves API serveris</string>
+    <string name="api_host_fallback_desc">Izmantot youtubei.googleapis.com, ja www.youtube.com nedarbojas</string>
+    <string name="api_timeout">Pieprasījuma taimauts</string>
+    <string name="api_timeout_seconds">%d s</string>
+    <string name="api_retries">Mēģinājumu skaits</string>
+    <string name="api_retries_count">Mēģinājumi: %d</string>
+    <string name="api_cache">Kešatmiņa</string>
+    <string name="api_cache_enabled">Kešot API atbildes</string>
+    <string name="api_cache_enabled_desc">Īsu laiku turēt apstrādātās atbildes atmiņā</string>
+    <string name="api_cache_ttl">Kešatmiņas laiks</string>
+    <string name="api_cache_ttl_min">%d min</string>
+    <string name="api_test_connection">Pārbaudīt jauno API</string>
+    <string name="api_test_running">Notiek YouTube API pārbaude…</string>
+    <string name="api_test_ok">API savienojums darbojas</string>
+    <string name="api_test_failed">API savienojums neizdevās</string>
+    <string name="api_video_ai_label">Veidots ar AI</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

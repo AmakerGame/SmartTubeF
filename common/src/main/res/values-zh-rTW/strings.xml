@@ -761,4 +761,33 @@
     <plurals name="seconds">
         <item quantity="other">%s 秒</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API 核心</string>
+    <string name="api_core_enabled">使用新的 API 核心</string>
+    <string name="api_core_enabled_desc">使用 SmartTubeCore 處理相容功能：說明、AI 標籤、連線測試</string>
+    <string name="api_prefer_direct_urls">優先使用影片直連網址</string>
+    <string name="api_prefer_direct_urls_desc">當 ANDROID 用戶端僅傳回 SABR 時，使用 IOS 與 ANDROID_VR 備援用戶端</string>
+    <string name="api_show_ai_label">顯示 AI 標籤</string>
+    <string name="api_show_ai_label_desc">在影片資訊中顯示「以 AI 製作」聲明</string>
+    <string name="api_network">網路與重試</string>
+    <string name="api_host_fallback">備援 API 主機</string>
+    <string name="api_host_fallback_desc">www.youtube.com 失敗時改用 youtubei.googleapis.com</string>
+    <string name="api_timeout">請求逾時</string>
+    <string name="api_timeout_seconds">%d 秒</string>
+    <string name="api_retries">嘗試次數</string>
+    <string name="api_retries_count">%d 次</string>
+    <string name="api_cache">快取</string>
+    <string name="api_cache_enabled">快取 API 回應</string>
+    <string name="api_cache_enabled_desc">將處理後的回應短時間保留在記憶體中</string>
+    <string name="api_cache_ttl">快取時間</string>
+    <string name="api_cache_ttl_min">%d 分鐘</string>
+    <string name="api_test_connection">測試新 API</string>
+    <string name="api_test_running">正在檢查 YouTube API…</string>
+    <string name="api_test_ok">API 連線正常</string>
+    <string name="api_test_failed">API 連線失敗</string>
+    <string name="api_video_ai_label">以 AI 製作</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>

@@ -770,4 +770,33 @@
         <item quantity="many">%s секунд</item>
         <item quantity="other">%s секунди</item>
     </plurals>
+    <string name="settings_api">API SmartTubeF</string>
+    <string name="api_settings_title">API SmartTubeF</string>
+    <string name="api_settings_main">Ядро API</string>
+    <string name="api_core_enabled">Використовувати нове ядро API</string>
+    <string name="api_core_enabled_desc">Використовувати SmartTubeCore для сумісних функцій: описи, позначки ШІ, перевірка з’єднання</string>
+    <string name="api_prefer_direct_urls">Надавати перевагу прямим посиланням на відео</string>
+    <string name="api_prefer_direct_urls_desc">Використовувати резервні клієнти IOS і ANDROID_VR, коли клієнт ANDROID повертає лише SABR</string>
+    <string name="api_show_ai_label">Показувати позначку ШІ</string>
+    <string name="api_show_ai_label_desc">Показувати позначку «Створено за допомогою ШІ» у відомостях про відео</string>
+    <string name="api_network">Мережа та повторні спроби</string>
+    <string name="api_host_fallback">Резервний вузол API</string>
+    <string name="api_host_fallback_desc">Використовувати youtubei.googleapis.com, якщо www.youtube.com не відповідає</string>
+    <string name="api_timeout">Час очікування запиту</string>
+    <string name="api_timeout_seconds">%d с</string>
+    <string name="api_retries">Кількість спроб</string>
+    <string name="api_retries_count">Спроб: %d</string>
+    <string name="api_cache">Кеш</string>
+    <string name="api_cache_enabled">Кешувати відповіді API</string>
+    <string name="api_cache_enabled_desc">Зберігати розібрані відповіді в пам’яті короткий час</string>
+    <string name="api_cache_ttl">Час кешування</string>
+    <string name="api_cache_ttl_min">%d хв</string>
+    <string name="api_test_connection">Перевірити нове API</string>
+    <string name="api_test_running">Перевірка API YouTube…</string>
+    <string name="api_test_ok">З’єднання з API працює</string>
+    <string name="api_test_failed">Помилка з’єднання з API</string>
+    <string name="api_video_ai_label">Створено за допомогою ШІ</string>
+    <string name="api_ai_badge">ШІ</string>
+    <string name="ai_badge_on_cards">Значок ШІ на картках відео</string>
+    <string name="ai_badge_in_player">Значок ШІ в плеєрі (опис)</string>
 </resources>

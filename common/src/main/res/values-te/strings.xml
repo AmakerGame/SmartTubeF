@@ -766,4 +766,33 @@
         <item quantity="one">%s సెకను</item>
         <item quantity="other">%s సెకన్లు</item>
     </plurals>
+    <string name="settings_api">SmartTubeF API</string>
+    <string name="api_settings_title">SmartTubeF API</string>
+    <string name="api_settings_main">API కోర్</string>
+    <string name="api_core_enabled">కొత్త API కోర్‌ను ఉపయోగించండి</string>
+    <string name="api_core_enabled_desc">అనుకూల ఫీచర్ల కోసం SmartTubeCoreని ఉపయోగించండి: వివరణలు, AI లేబుళ్లు, కనెక్షన్ పరీక్ష</string>
+    <string name="api_prefer_direct_urls">నేరుగా వీడియో URLలకు ప్రాధాన్యం ఇవ్వండి</string>
+    <string name="api_prefer_direct_urls_desc">ANDROID క్లయింట్ SABR మాత్రమే ఇచ్చినప్పుడు IOS మరియు ANDROID_VR ఫాల్‌బ్యాక్ క్లయింట్లను ఉపయోగించండి</string>
+    <string name="api_show_ai_label">AI లేబుల్‌ను చూపించు</string>
+    <string name="api_show_ai_label_desc">వీడియో సమాచారంలో \"AIతో రూపొందించబడింది\" అనే గమనికను చూపించు</string>
+    <string name="api_network">నెట్‌వర్క్ మరియు పునఃప్రయత్నాలు</string>
+    <string name="api_host_fallback">ఫాల్‌బ్యాక్ API హోస్ట్</string>
+    <string name="api_host_fallback_desc">www.youtube.com విఫలమైనప్పుడు youtubei.googleapis.comని ఉపయోగించండి</string>
+    <string name="api_timeout">అభ్యర్థన సమయ పరిమితి</string>
+    <string name="api_timeout_seconds">%d సెకన్లు</string>
+    <string name="api_retries">ప్రయత్నాల సంఖ్య</string>
+    <string name="api_retries_count">%d ప్రయత్నాలు</string>
+    <string name="api_cache">కాష్</string>
+    <string name="api_cache_enabled">API సమాధానాలను కాష్ చేయండి</string>
+    <string name="api_cache_enabled_desc">ప్రాసెస్ చేసిన సమాధానాలను కొంత సేపు మెమరీలో ఉంచండి</string>
+    <string name="api_cache_ttl">కాష్ సమయం</string>
+    <string name="api_cache_ttl_min">%d నిమి</string>
+    <string name="api_test_connection">కొత్త APIని పరీక్షించండి</string>
+    <string name="api_test_running">YouTube APIని తనిఖీ చేస్తోంది…</string>
+    <string name="api_test_ok">API కనెక్షన్ పనిచేస్తోంది</string>
+    <string name="api_test_failed">API కనెక్షన్ విఫలమైంది</string>
+    <string name="api_video_ai_label">AIతో రూపొందించబడింది</string>
+    <string name="api_ai_badge">AI</string>
+    <string name="ai_badge_on_cards">AI badge on video cards</string>
+    <string name="ai_badge_in_player">AI badge in player (description)</string>
 </resources>
