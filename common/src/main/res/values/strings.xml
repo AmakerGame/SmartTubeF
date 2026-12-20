@@ -103,6 +103,10 @@
     <string name="check_updates_auto">Notify about updates</string>
     <string name="select_account_on_boot">Show account selection on boot</string>
     <string name="player_other">Misc</string>
+    <string name="player_cat_audio">Audio</string>
+    <string name="player_cat_video">Video</string>
+    <string name="player_cat_ui">Interface</string>
+    <string name="player_cat_playback">Playback</string>
     <string name="player_full_date">Precise date in description</string>
     <string name="open_channel">Open channel</string>
     <string name="open_playlist">Open playlist</string>

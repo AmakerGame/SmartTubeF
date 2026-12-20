@@ -365,6 +365,9 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setDontResizeVideoToFitDialogEnabled(option.isSelected()),
                 mPlayerTweaksData.isDontResizeVideoToFitDialogEnabled()));
 
+        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_cat_video), options);
+        options = new ArrayList<>();
+
         options.add(UiOptionItem.from(getContext().getString(R.string.player_audio_focus),
                 option -> mPlayerTweaksData.setAudioFocusEnabled(option.isSelected()),
                 mPlayerTweaksData.isAudioFocusEnabled()));
@@ -377,6 +380,9 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 getContext().getString(R.string.player_time_stretching_desc),
                 option -> mPlayerTweaksData.setAudioTimeStretchingEnabled(option.isSelected()),
                 mPlayerTweaksData.isAudioTimeStretchingEnabled()));
+
+        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_cat_audio), options);
+        options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.player_section_playlist),
                 option -> mPlayerTweaksData.setSectionPlaylistEnabled(option.isSelected()),
@@ -441,6 +447,9 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setSpeedButtonOldBehaviorEnabled(option.isSelected()),
                 mPlayerTweaksData.isSpeedButtonOldBehaviorEnabled()));
 
+        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_cat_playback), options);
+        options = new ArrayList<>();
+
         options.add(UiOptionItem.from(getContext().getString(R.string.player_show_clock),
                 option -> mPlayerData.setClockEnabled(option.isSelected()),
                 mPlayerData.isClockEnabled()));
@@ -485,6 +494,9 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from(getContext().getString(R.string.player_button_long_click),
                 option -> mPlayerTweaksData.setButtonLongClickEnabled(option.isSelected()),
                 mPlayerTweaksData.isButtonLongClickEnabled()));
+
+        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_cat_ui), options);
+        options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.real_channel_icon),
                 option -> mPlayerTweaksData.setRealChannelIconEnabled(option.isSelected()),

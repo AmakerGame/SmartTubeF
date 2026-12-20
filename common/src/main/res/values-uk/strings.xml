@@ -103,6 +103,10 @@
     <string name="check_updates_auto">Повідомляти про оновлення</string>
     <string name="select_account_on_boot">Показувати діалог вибору облікового запису на старті застосунку</string>
     <string name="player_other">Різне</string>
+    <string name="player_cat_audio">Аудіо</string>
+    <string name="player_cat_video">Відео</string>
+    <string name="player_cat_ui">Інтерфейс</string>
+    <string name="player_cat_playback">Відтворення</string>
     <string name="player_full_date">Точна дата в описі</string>
     <string name="open_channel">Перейти до каналу</string>
     <string name="open_playlist">Відкрити плейлист</string>
