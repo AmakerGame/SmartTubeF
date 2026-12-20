@@ -569,6 +569,11 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     private void appendMiscCategory(AppDialogPresenter settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.optimized_performance),
+                getContext().getString(R.string.optimized_performance_desc),
+                option -> mGeneralData.setOptimizedPerformanceEnabled(option.isSelected()),
+                mGeneralData.isOptimizedPerformanceEnabled()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.disable_screensaver),
                 option -> mGeneralData.setScreensaverDisabled(option.isSelected()),
                 mGeneralData.isScreensaverDisabled()));

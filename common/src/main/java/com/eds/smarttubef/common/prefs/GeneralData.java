@@ -86,6 +86,7 @@ public class GeneralData implements ProfileChangeListener {
     private int mLocalDriveBackupFreqDays;
     private List<Video> mOldPinnedItems;
     private boolean mIsRemapSToSpeedToggleEnabled;
+    private boolean mIsOptimizedPerformanceEnabled;
     private final Runnable mPersistStateInt = this::persistStateInt;
 
     private GeneralData(Context context) {
@@ -526,6 +527,15 @@ public class GeneralData implements ProfileChangeListener {
         persistState();
     }
 
+    public boolean isOptimizedPerformanceEnabled() {
+        return mIsOptimizedPerformanceEnabled;
+    }
+
+    public void setOptimizedPerformanceEnabled(boolean enable) {
+        mIsOptimizedPerformanceEnabled = enable;
+        persistState();
+    }
+
     public int getDpadUpDownAction() {
         return mDpadUpDownAction;
     }
@@ -656,6 +666,7 @@ public class GeneralData implements ProfileChangeListener {
         mLocalDriveBackupFreqDays = Helpers.parseInt(split, 70, 1);
         //mIsRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
         mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 72, true);
+        mIsOptimizedPerformanceEnabled = Helpers.parseBoolean(split, 73, true);
     }
 
     public void persistNow() {
@@ -681,7 +692,8 @@ public class GeneralData implements ProfileChangeListener {
                 mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
                 mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled, null,
                 null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null,
-                mIsRemapSToSpeedToggleEnabled));
+                mIsRemapSToSpeedToggleEnabled,
+                mIsOptimizedPerformanceEnabled));
     }
 
     @Override

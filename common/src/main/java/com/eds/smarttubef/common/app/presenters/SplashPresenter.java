@@ -103,13 +103,17 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         if (!mRunPerInstance) {
             mRunPerInstance = true;
             initIntentChain();
-            Utils.post(mWarmUpCacheTask);
+            if (!GeneralData.instance(getContext()).isOptimizedPerformanceEnabled()) {
+                Utils.post(mWarmUpCacheTask);
+            }
             Utils.postDelayed(mRunAppInitTasks, APP_INIT_DELAY_MS);
         }
     }
 
     private void runPerViewTasks() {
-        Utils.postDelayed(mCheckForUpdatesTask, UPDATES_CHECK_DELAY_MS);
+        if (!GeneralData.instance(getContext()).isOptimizedPerformanceEnabled()) {
+            Utils.postDelayed(mCheckForUpdatesTask, UPDATES_CHECK_DELAY_MS);
+        }
         Utils.updateRemoteControlService(getContext());
 
         checkMasterPassword(() -> applyNewIntent(getView().getNewIntent()));
@@ -120,9 +124,11 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
     private void runAppInitTasks() {
         enableHistoryIfNeeded();
-        Utils.updateChannels(getContext());
-        GDriveBackupWorker.schedule(getContext());
-        LocalDriveBackupWorker.schedule(getContext());
+        if (!GeneralData.instance(getContext()).isOptimizedPerformanceEnabled()) {
+            Utils.updateChannels(getContext());
+            GDriveBackupWorker.schedule(getContext());
+            LocalDriveBackupWorker.schedule(getContext());
+        }
     }
 
     private void showAccountSelectionIfNeeded() {
