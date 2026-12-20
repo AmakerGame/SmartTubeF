@@ -38,6 +38,6 @@ clone_and_pin() {
 
 clone_and_pin https://github.com/AmakerGame/SharedModulesF.git SharedModules 4307bd0c20928bd4c0820c7a45fbfb73ee92a248
 clone_and_pin https://github.com/AmakerGame/MediaServiceCoreF.git MediaServiceCore 8532d6844d2d85dd2fc356676ca17e6dc5e06ead
-clone_and_pin https://github.com/AmakerGame/youtubeapiandroid.git youtubeapiandroid 7e5ad6488e9f7c16e75c41399613d375f729dff4
+clone_and_pin https://github.com/AmakerGame/youtubeapiandroid.git youtubeapiandroid b204549323c6eeeafac3a08d63de635966318d61
 
 echo "Dependencies are ready. Open this folder in Android Studio and sync Gradle."
