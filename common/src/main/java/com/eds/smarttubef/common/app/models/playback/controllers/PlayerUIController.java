@@ -535,7 +535,8 @@ public class PlayerUIController extends BasePlayerController {
     private void showVideoInfoDialog(Video video, String description, String aiLabel) {
         StringBuilder text = new StringBuilder();
         if (aiLabel != null && aiLabel.length() > 0) {
-            text.append("✦ ").append(aiLabel).append("\n\n");
+            text.append("✦ ").append(aiLabel).append("\n");
+            text.append("────────────────────────\n\n");
         }
         if (description != null) {
             text.append(description);
