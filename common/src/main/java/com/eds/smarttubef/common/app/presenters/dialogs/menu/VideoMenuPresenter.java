@@ -621,14 +621,25 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.action_video_info),
                         optionItem -> {
+                            // Capture the selected item. The menu presenter is reused and may
+                            // be rebound while metadata is still loading.
+                            final Video requestedVideo = mVideo;
+                            final String requestedVideoId = requestedVideo.videoId;
                             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
-                            mServiceManager.loadMetadata(mVideo, metadata -> {
-                                String description = metadata.getDescription();
-                                if (description != null) {
-                                    showVideoInfoWithAi(description);
+                            mServiceManager.loadMetadata(requestedVideo, metadata -> {
+                                if (!isCurrentMenuVideo(requestedVideoId)) {
+                                    return;
+                                }
+                                String description = metadata != null ? metadata.getDescription() : null;
+                                if (description != null && !description.trim().isEmpty()) {
+                                    showVideoInfoWithAi(requestedVideoId, description);
                                 } else {
-                                    mServiceManager.loadFormatInfo(mVideo, formatInfo ->
-                                            showVideoInfoWithAi(formatInfo.getDescription()));
+                                    mServiceManager.loadFormatInfo(requestedVideo, formatInfo -> {
+                                        if (isCurrentMenuVideo(requestedVideoId)) {
+                                            showVideoInfoWithAi(requestedVideoId,
+                                                    formatInfo != null ? formatInfo.getDescription() : null);
+                                        }
+                                    });
                                 }
                             });
                         }
@@ -701,25 +712,40 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 ));
     }
 
-    private void showVideoInfoWithAi(String description) {
+    private boolean isCurrentMenuVideo(String videoId) {
+        return mVideo != null && mVideo.videoId != null && videoId != null
+                && videoId.equals(mVideo.videoId);
+    }
+
+    private void showVideoInfoWithAi(String requestedVideoId, String description) {
+        if (!isCurrentMenuVideo(requestedVideoId)) {
+            return;
+        }
         boolean showBadge = com.eds.smarttubef.common.prefs.MainUIData.instance(getContext()).isAiBadgeInPlayerEnabled();
         ApiCoreManager api = ApiCoreManager.instance(getContext());
-        if (!api.isApiCoreEnabled() || mVideo == null || mVideo.videoId == null || !showBadge) {
-            if (description != null && description.length() > 0) {
+        if (!api.isApiCoreEnabled() || mVideo == null || mVideo.videoId == null
+                || (!showBadge && description != null && !description.trim().isEmpty())) {
+            if (description != null && !description.trim().isEmpty()) {
                 showLongTextDialog(description, null);
             } else {
                 MessageHelpers.showMessage(getContext(), R.string.description_not_found);
             }
             return;
         }
-        api.loadVideoExtras(mVideo.videoId, extras -> {
+        api.loadVideoExtras(requestedVideoId, extras -> {
+            // The menu can be reused for another item while the network request is running.
+            if (getContext() == null || mVideo == null || !requestedVideoId.equals(mVideo.videoId)) {
+                return;
+            }
             String finalDescription = description;
-            if ((finalDescription == null || finalDescription.isEmpty())
+            if ((finalDescription == null || finalDescription.trim().isEmpty())
                     && extras != null && extras.hasDescription()) {
                 finalDescription = extras.description;
             }
-            String aiLabel = (showBadge && extras != null && extras.hasAiLabel()) ? extras.aiLabel : null;
-            if ((finalDescription == null || finalDescription.length() == 0) && aiLabel == null) {
+            boolean showAiLabelNow = getContext() != null
+                    && com.eds.smarttubef.common.prefs.MainUIData.instance(getContext()).isAiBadgeInPlayerEnabled();
+            String aiLabel = (showAiLabelNow && extras != null && extras.hasAiLabel()) ? extras.aiLabel : null;
+            if ((finalDescription == null || finalDescription.trim().isEmpty()) && aiLabel == null) {
                 MessageHelpers.showMessage(getContext(), R.string.description_not_found);
             } else {
                 showLongTextDialog(finalDescription, aiLabel);

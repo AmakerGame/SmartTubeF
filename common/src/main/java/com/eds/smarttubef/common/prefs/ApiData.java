@@ -17,12 +17,18 @@ public class ApiData extends DataSaverBase {
 
     private ApiData(Context context) {
         super(context, true);
-        mVisitorPrefs = context.getSharedPreferences(VISITOR_PREFS, Context.MODE_PRIVATE);
+        Context appContext = context.getApplicationContext();
+        mVisitorPrefs = (appContext != null ? appContext : context)
+                .getSharedPreferences(VISITOR_PREFS, Context.MODE_PRIVATE);
     }
 
-    public static ApiData instance(Context context) {
+    public static synchronized ApiData instance(Context context) {
         if (sInstance == null) {
-            sInstance = new ApiData(context.getApplicationContext());
+            if (context == null) {
+                throw new IllegalArgumentException("Context must not be null");
+            }
+            Context appContext = context.getApplicationContext();
+            sInstance = new ApiData(appContext != null ? appContext : context);
         }
         return sInstance;
     }
@@ -72,37 +78,43 @@ public class ApiData extends DataSaverBase {
     }
 
     public int getCacheTtlMinutes() {
-        return getInt(5, 5);
+        return clamp(getInt(5, 5), 1, 30);
     }
 
     public void setCacheTtlMinutes(int minutes) {
-        setInt(5, minutes);
+        setInt(5, clamp(minutes, 1, 30));
     }
 
     public int getTimeoutSeconds() {
-        return getInt(6, 20);
+        return clamp(getInt(6, 20), 10, 40);
     }
 
     public void setTimeoutSeconds(int seconds) {
-        setInt(6, seconds);
+        setInt(6, clamp(seconds, 10, 40));
     }
 
     public int getRetryCount() {
-        return getInt(7, 3);
+        return clamp(getInt(7, 3), 1, 5);
     }
 
     public void setRetryCount(int count) {
-        setInt(7, count);
+        setInt(7, clamp(count, 1, 5));
     }
 
     /** Saved InnerTube visitorData token. */
     public String getVisitorId() {
-        return mVisitorPrefs.getString(KEY_VISITOR_ID, null);
+        String visitorId = mVisitorPrefs.getString(KEY_VISITOR_ID, null);
+        return visitorId == null || visitorId.trim().isEmpty() ? null : visitorId;
     }
 
     public void setVisitorId(String visitorId) {
-        if (visitorId != null && visitorId.length() > 0) {
-            mVisitorPrefs.edit().putString(KEY_VISITOR_ID, visitorId).apply();
+        if (visitorId == null || visitorId.trim().isEmpty()) {
+            return;
         }
+        mVisitorPrefs.edit().putString(KEY_VISITOR_ID, visitorId.trim()).apply();
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 }

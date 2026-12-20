@@ -31,6 +31,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -71,7 +72,19 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             return null;
         }
 
-        return mRenderers[rendererIndex].sortedTracks;
+        if (rendererIndex != RENDERER_INDEX_AUDIO || PlayerData.instance(mContext).isAiDubbingEnabled()) {
+            return mRenderers[rendererIndex].sortedTracks;
+        }
+
+        // Keep the renderer's original track set intact so changing the setting during
+        // playback immediately affects the next time the audio picker is opened.
+        SortedSet<MediaTrack> visibleTracks = new TreeSet<>(new MediaTrackFormatComparator());
+        for (MediaTrack track : mRenderers[rendererIndex].sortedTracks) {
+            if (!isAiDubbedTrack(track)) {
+                visibleTracks.add(track);
+            }
+        }
+        return visibleTracks;
     }
 
     /**
@@ -595,7 +608,32 @@ public class TrackSelectorManager implements TrackSelectorCallback {
      * Trying to filter languages preferred by the user
      */
     private MediaTrack[][] filterByLanguage(MediaTrack[][] trackGroupList, MediaTrack originTrack) {
-        if (!(originTrack instanceof AudioTrack) || trackGroupList.length <= 2) { // non-translated list has max 2 groups
+        if (!(originTrack instanceof AudioTrack)) {
+            return trackGroupList;
+        }
+
+        // Apply the AI-dubbing switch before the small-list fast path. Filter the
+        // arrays themselves so the fallback at the end can never reintroduce hidden tracks.
+        if (!PlayerData.instance(mContext).isAiDubbingEnabled()) {
+            List<MediaTrack[]> filteredGroups = new ArrayList<>();
+            for (MediaTrack[] group : trackGroupList) {
+                if (group == null || group.length == 0) {
+                    continue;
+                }
+                List<MediaTrack> filtered = new ArrayList<>();
+                for (MediaTrack track : group) {
+                    if (track != null && !isAiDubbedTrack(track)) {
+                        filtered.add(track);
+                    }
+                }
+                if (!filtered.isEmpty()) {
+                    filteredGroups.add(filtered.toArray(new MediaTrack[0]));
+                }
+            }
+            trackGroupList = filteredGroups.toArray(new MediaTrack[0][]);
+        }
+
+        if (trackGroupList.length <= 2) { // non-translated list has max 2 groups
             return trackGroupList;
         }
 
@@ -665,13 +703,6 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                          continue;
                     }
 
-                    // Skip AI-dubbed tracks when disabled in settings
-                    if (!PlayerData.instance(mContext).isAiDubbingEnabled()
-                            && mediaTrack.format.language != null
-                            && mediaTrack.format.language.contains("dubbed-auto")) {
-                        continue;
-                    }
-
                     if (resultLanguage != null && Helpers.startsWith(mediaTrack.format.language, resultLanguage)) { // en-us
                         if (resultGroup == null) {
                             resultGroup = new ArrayList<>();
@@ -729,6 +760,13 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         return trackGroupList;
+    }
+
+    private static boolean isAiDubbedTrack(MediaTrack track) {
+        if (track == null || track.format == null || TextUtils.isEmpty(track.format.language)) {
+            return false;
+        }
+        return track.format.language.toLowerCase(Locale.US).contains("dubbed-auto");
     }
 
     // Track array manipulation.

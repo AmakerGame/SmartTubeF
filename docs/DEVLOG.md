@@ -83,3 +83,36 @@ Short work diary. Newest entries go first.
 
 ## Bug list translated
 - Translated Medium (239) and Hard (169) issue descriptions to Ukrainian in SmartTube_open_bugs.md. Easy section removed.
+
+## 2026-12-20
+
+### Second-pass logic review
+
+- Decoupled the card AI badge from the separate “Show AI label in video info” API setting.
+- Filtered auto-dubbed audio tracks from both automatic language selection and the manual audio-track list, including short-list and fallback paths.
+- Guarded delayed video-info callbacks against a changed active video and kept description loading independent from badge visibility.
+- Added settings-generation checks at callback delivery time and retained the weak preference listener strongly; the card result now works with API caching disabled too.
+- Made dependency setup scripts handle empty submodule placeholders left by ZIP extraction.
+- Details and validation limits: `docs/REPAIR_REPORT.md` and `docs/LOGIC_FIXES.md`.
+
+## 2026-12-20
+
+### Full source review and packaging repair
+
+- Fixed Gradle settings to use the actual fork dependency layout and added clear missing-dependency errors.
+- Matched the dependency checkout directory names to the exact pinned `MediaServiceCoreF` `core_settings.gradle` paths.
+- Added Windows and Unix scripts to restore the exact `SharedModulesF`, `MediaServiceCoreF` and `youtubeapiandroid` revisions required by this project.
+- Fixed AI badge checks so network failures are not cached as confirmed negative results.
+- Bounded API background concurrency with a shared three-worker executor.
+- Deferred AI badge network lookups until a video card is focused and guarded callbacks against recycled card views.
+- Repaired malformed TTML decoder test fixtures and verified all project XML/JSON files.
+- Synchronized the API settings/manager singleton initializers.
+- Added `docs/REPAIR_REPORT.md` with static validation results and environment limitations.
+
+
+### Follow-up edge-case pass
+
+- Guarded the first metadata callback in the reusable video menu, not only the later API callback, against a newly selected video.
+- Re-check API settings before starting queued AI work and again before caching or delivering the result.
+- Restore the original card badge after the API/card option is disabled; read the player AI-label toggle at callback time.
+- Treat whitespace-only video descriptions as missing so fallback metadata/API loading can continue.

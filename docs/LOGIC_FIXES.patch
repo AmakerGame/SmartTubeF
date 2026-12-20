@@ -1,0 +1,1614 @@
+--- a/.gitignore
++++ b/.gitignore
+@@ -71,3 +71,7 @@
+ fabric.properties
+ *BAK.java
+ hs_err_pid*.log
++# External fork dependencies restored by prepare-dependencies scripts
++/SharedModules/
++/MediaServiceCore/
++/youtubeapiandroid/
+--- a/.gitmodules
++++ b/.gitmodules
+@@ -1,6 +1,6 @@
+ [submodule "SharedModules"]
+ 	path = SharedModules
+-	url = https://github.com/yuliskov/SharedModules
++	url = https://github.com/AmakerGame/SharedModulesF.git
+ [submodule "MediaServiceCore"]
+ 	path = MediaServiceCore
+-	url = https://github.com/yuliskov/MediaServiceCore
++	url = https://github.com/AmakerGame/MediaServiceCoreF.git
+--- a/README.md
++++ b/README.md
+@@ -4,20 +4,45 @@
+ 
+ Test build version: **0.1.0-alpha**
+ 
+-## Repositories (our F repos)
++## Repositories
+ 
+ - [SmartTubeF](https://github.com/AmakerGame/SmartTubeF) — the app
+-- [SharedModulesF](https://github.com/AmakerGame/SharedModulesF) — shared modules
+-- [MediaServiceCoreF](https://github.com/AmakerGame/MediaServiceCoreF) — media service and old API
++- [SharedModulesF](https://github.com/AmakerGame/SharedModulesF) — shared modules and utilities (checked out as `SharedModules/`)
++- [MediaServiceCoreF](https://github.com/AmakerGame/MediaServiceCoreF) — media service and legacy API (checked out as `MediaServiceCore/`)
++- [youtubeapiandroid](https://github.com/AmakerGame/youtubeapiandroid) — SmartTubeF API core
+ 
+-The new API `SmartTubeCore` is stored locally in `fork/youtubeapiandroid`.
++## First-time setup
++
++This source archive does not bundle the three external Git repositories. Before opening the project in Android Studio, run one of these scripts from the project root. They place the forked repositories in the legacy directory names required by the pinned Gradle scripts (`SharedModules` and `MediaServiceCore`):
++
++- Windows: `prepare-dependencies.bat`
++- Linux/macOS: `./prepare-dependencies.sh`
++
++The scripts check out the dependency revisions recorded for this project, rather than silently taking whatever happens to be newest. Git must be installed and the computer needs network access for the first setup.
++
++Use JDK 17 and Android SDK Platform 34. The pinned shared-module revision specifies Build Tools 30.0.3, while the API module specifies Build Tools 34.0.0; install both in SDK Manager. Then open the project root in Android Studio and let Gradle sync. The project uses the included Gradle 7.5 wrapper.
++
++## Build
++
++On Windows:
++
++```bat
++gradlew.bat assembleStbetaDebug
++```
++
++On Linux/macOS:
++
++```bash
++./gradlew assembleStbetaDebug
++```
++
++Other product flavors are `ststable` and `stfdroid`.
+ 
+ ## Documentation
+ 
+ - [docs/DEVLOG.md](docs/DEVLOG.md) — short work diary
+-- [docs/REPOSITORIES.md](docs/REPOSITORIES.md) — repositories used by the project
++- [docs/REPAIR_REPORT.md](docs/REPAIR_REPORT.md) — source review, fixes and validation results
++- [docs/LOGIC_FIXES.md](docs/LOGIC_FIXES.md) — key logic changes explained
++- [docs/LOGIC_FIXES.patch](docs/LOGIC_FIXES.patch) — unified source diff
++- [docs/REPOSITORIES.md](docs/REPOSITORIES.md) — repository layout
+ - [docs/READMEoriginal.md](docs/READMEoriginal.md) — original SmartTube README
+-
+-## Screenshots
+-
+-_Empty for now. Will be added later._
+--- a/common/src/main/java/com/eds/smarttubef/common/app/models/playback/controllers/PlayerUIController.java
++++ b/common/src/main/java/com/eds/smarttubef/common/app/models/playback/controllers/PlayerUIController.java
+@@ -504,8 +504,9 @@
+         boolean showBadge = com.eds.smarttubef.common.prefs.MainUIData.instance(getContext()).isAiBadgeInPlayerEnabled();
+         ApiCoreManager api = ApiCoreManager.instance(getContext());
+ 
+-        if (!api.isApiCoreEnabled() || video.videoId == null || !showBadge) {
+-            if (description == null || description.isEmpty()) {
++        if (!api.isApiCoreEnabled() || video.videoId == null
++                || (!showBadge && description != null && !description.trim().isEmpty())) {
++            if (description == null || description.trim().isEmpty()) {
+                 MessageHelpers.showMessage(getContext(), R.string.description_not_found);
+                 return;
+             }
+@@ -513,22 +514,30 @@
+             return;
+         }
+ 
++        final String requestedVideoId = video.videoId;
+         MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+-        api.loadVideoExtras(video.videoId, extras -> {
++        api.loadVideoExtras(requestedVideoId, extras -> {
+             if (getContext() == null) {
+                 return;
+             }
++            Video currentVideo = getVideo();
++            if (currentVideo == null
++                    || currentVideo.videoId == null || !requestedVideoId.equals(currentVideo.videoId)) {
++                return;
++            }
+             String finalDescription = description;
+-            if ((finalDescription == null || finalDescription.isEmpty())
++            if ((finalDescription == null || finalDescription.trim().isEmpty())
+                     && extras != null && extras.hasDescription()) {
+                 finalDescription = extras.description;
+             }
+-            String aiLabel = (showBadge && extras != null && extras.hasAiLabel()) ? extras.aiLabel : null;
+-            if ((finalDescription == null || finalDescription.isEmpty()) && aiLabel == null) {
++            boolean showAiLabelNow = com.eds.smarttubef.common.prefs.MainUIData.instance(getContext())
++                    .isAiBadgeInPlayerEnabled();
++            String aiLabel = (showAiLabelNow && extras != null && extras.hasAiLabel()) ? extras.aiLabel : null;
++            if ((finalDescription == null || finalDescription.trim().isEmpty()) && aiLabel == null) {
+                 MessageHelpers.showMessage(getContext(), R.string.description_not_found);
+                 return;
+             }
+-            showVideoInfoDialog(video, finalDescription, aiLabel);
++            showVideoInfoDialog(currentVideo, finalDescription, aiLabel);
+         });
+     }
+ 
+--- a/common/src/main/java/com/eds/smarttubef/common/app/presenters/dialogs/menu/VideoMenuPresenter.java
++++ b/common/src/main/java/com/eds/smarttubef/common/app/presenters/dialogs/menu/VideoMenuPresenter.java
+@@ -621,14 +621,25 @@
+         mDialogPresenter.appendSingleButton(
+                 UiOptionItem.from(getContext().getString(R.string.action_video_info),
+                         optionItem -> {
++                            // Capture the selected item. The menu presenter is reused and may
++                            // be rebound while metadata is still loading.
++                            final Video requestedVideo = mVideo;
++                            final String requestedVideoId = requestedVideo.videoId;
+                             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+-                            mServiceManager.loadMetadata(mVideo, metadata -> {
+-                                String description = metadata.getDescription();
+-                                if (description != null) {
+-                                    showVideoInfoWithAi(description);
++                            mServiceManager.loadMetadata(requestedVideo, metadata -> {
++                                if (!isCurrentMenuVideo(requestedVideoId)) {
++                                    return;
++                                }
++                                String description = metadata != null ? metadata.getDescription() : null;
++                                if (description != null && !description.trim().isEmpty()) {
++                                    showVideoInfoWithAi(requestedVideoId, description);
+                                 } else {
+-                                    mServiceManager.loadFormatInfo(mVideo, formatInfo ->
+-                                            showVideoInfoWithAi(formatInfo.getDescription()));
++                                    mServiceManager.loadFormatInfo(requestedVideo, formatInfo -> {
++                                        if (isCurrentMenuVideo(requestedVideoId)) {
++                                            showVideoInfoWithAi(requestedVideoId,
++                                                    formatInfo != null ? formatInfo.getDescription() : null);
++                                        }
++                                    });
+                                 }
+                             });
+                         }
+@@ -701,25 +712,40 @@
+                 ));
+     }
+ 
+-    private void showVideoInfoWithAi(String description) {
++    private boolean isCurrentMenuVideo(String videoId) {
++        return mVideo != null && mVideo.videoId != null && videoId != null
++                && videoId.equals(mVideo.videoId);
++    }
++
++    private void showVideoInfoWithAi(String requestedVideoId, String description) {
++        if (!isCurrentMenuVideo(requestedVideoId)) {
++            return;
++        }
+         boolean showBadge = com.eds.smarttubef.common.prefs.MainUIData.instance(getContext()).isAiBadgeInPlayerEnabled();
+         ApiCoreManager api = ApiCoreManager.instance(getContext());
+-        if (!api.isApiCoreEnabled() || mVideo == null || mVideo.videoId == null || !showBadge) {
+-            if (description != null && description.length() > 0) {
++        if (!api.isApiCoreEnabled() || mVideo == null || mVideo.videoId == null
++                || (!showBadge && description != null && !description.trim().isEmpty())) {
++            if (description != null && !description.trim().isEmpty()) {
+                 showLongTextDialog(description, null);
+             } else {
+                 MessageHelpers.showMessage(getContext(), R.string.description_not_found);
+             }
+             return;
+         }
+-        api.loadVideoExtras(mVideo.videoId, extras -> {
++        api.loadVideoExtras(requestedVideoId, extras -> {
++            // The menu can be reused for another item while the network request is running.
++            if (getContext() == null || mVideo == null || !requestedVideoId.equals(mVideo.videoId)) {
++                return;
++            }
+             String finalDescription = description;
+-            if ((finalDescription == null || finalDescription.isEmpty())
++            if ((finalDescription == null || finalDescription.trim().isEmpty())
+                     && extras != null && extras.hasDescription()) {
+                 finalDescription = extras.description;
+             }
+-            String aiLabel = (showBadge && extras != null && extras.hasAiLabel()) ? extras.aiLabel : null;
+-            if ((finalDescription == null || finalDescription.length() == 0) && aiLabel == null) {
++            boolean showAiLabelNow = getContext() != null
++                    && com.eds.smarttubef.common.prefs.MainUIData.instance(getContext()).isAiBadgeInPlayerEnabled();
++            String aiLabel = (showAiLabelNow && extras != null && extras.hasAiLabel()) ? extras.aiLabel : null;
++            if ((finalDescription == null || finalDescription.trim().isEmpty()) && aiLabel == null) {
+                 MessageHelpers.showMessage(getContext(), R.string.description_not_found);
+             } else {
+                 showLongTextDialog(finalDescription, aiLabel);
+--- a/common/src/main/java/com/eds/smarttubef/common/exoplayer/selector/TrackSelectorManager.java
++++ b/common/src/main/java/com/eds/smarttubef/common/exoplayer/selector/TrackSelectorManager.java
+@@ -31,6 +31,7 @@
+ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
++import java.util.Locale;
+ import java.util.Set;
+ import java.util.SortedSet;
+ import java.util.TreeSet;
+@@ -71,7 +72,19 @@
+             return null;
+         }
+ 
+-        return mRenderers[rendererIndex].sortedTracks;
++        if (rendererIndex != RENDERER_INDEX_AUDIO || PlayerData.instance(mContext).isAiDubbingEnabled()) {
++            return mRenderers[rendererIndex].sortedTracks;
++        }
++
++        // Keep the renderer's original track set intact so changing the setting during
++        // playback immediately affects the next time the audio picker is opened.
++        SortedSet<MediaTrack> visibleTracks = new TreeSet<>(new MediaTrackFormatComparator());
++        for (MediaTrack track : mRenderers[rendererIndex].sortedTracks) {
++            if (!isAiDubbedTrack(track)) {
++                visibleTracks.add(track);
++            }
++        }
++        return visibleTracks;
+     }
+ 
+     /**
+@@ -595,7 +608,32 @@
+      * Trying to filter languages preferred by the user
+      */
+     private MediaTrack[][] filterByLanguage(MediaTrack[][] trackGroupList, MediaTrack originTrack) {
+-        if (!(originTrack instanceof AudioTrack) || trackGroupList.length <= 2) { // non-translated list has max 2 groups
++        if (!(originTrack instanceof AudioTrack)) {
++            return trackGroupList;
++        }
++
++        // Apply the AI-dubbing switch before the small-list fast path. Filter the
++        // arrays themselves so the fallback at the end can never reintroduce hidden tracks.
++        if (!PlayerData.instance(mContext).isAiDubbingEnabled()) {
++            List<MediaTrack[]> filteredGroups = new ArrayList<>();
++            for (MediaTrack[] group : trackGroupList) {
++                if (group == null || group.length == 0) {
++                    continue;
++                }
++                List<MediaTrack> filtered = new ArrayList<>();
++                for (MediaTrack track : group) {
++                    if (track != null && !isAiDubbedTrack(track)) {
++                        filtered.add(track);
++                    }
++                }
++                if (!filtered.isEmpty()) {
++                    filteredGroups.add(filtered.toArray(new MediaTrack[0]));
++                }
++            }
++            trackGroupList = filteredGroups.toArray(new MediaTrack[0][]);
++        }
++
++        if (trackGroupList.length <= 2) { // non-translated list has max 2 groups
+             return trackGroupList;
+         }
+ 
+@@ -665,13 +703,6 @@
+                          continue;
+                     }
+ 
+-                    // Skip AI-dubbed tracks when disabled in settings
+-                    if (!PlayerData.instance(mContext).isAiDubbingEnabled()
+-                            && mediaTrack.format.language != null
+-                            && mediaTrack.format.language.contains("dubbed-auto")) {
+-                        continue;
+-                    }
+-
+                     if (resultLanguage != null && Helpers.startsWith(mediaTrack.format.language, resultLanguage)) { // en-us
+                         if (resultGroup == null) {
+                             resultGroup = new ArrayList<>();
+@@ -729,6 +760,13 @@
+         }
+ 
+         return trackGroupList;
++    }
++
++    private static boolean isAiDubbedTrack(MediaTrack track) {
++        if (track == null || track.format == null || TextUtils.isEmpty(track.format.language)) {
++            return false;
++        }
++        return track.format.language.toLowerCase(Locale.US).contains("dubbed-auto");
+     }
+ 
+     // Track array manipulation.
+--- a/common/src/main/java/com/eds/smarttubef/common/misc/ApiCoreManager.java
++++ b/common/src/main/java/com/eds/smarttubef/common/misc/ApiCoreManager.java
+@@ -2,8 +2,8 @@
+ 
+ import android.content.Context;
+ import android.os.Build;
+-
+-import com.eds.smarttubef.api.android.AiDisclosure;
++import android.os.SystemClock;
++
+ import com.eds.smarttubef.api.android.ClientType;
+ import com.eds.smarttubef.api.android.DeviceProfile;
+ import com.eds.smarttubef.api.android.InnerTubeClient;
+@@ -12,17 +12,24 @@
+ import com.eds.smarttubef.api.android.VisitorStore;
+ import com.eds.smarttubef.api.android.WebInfo;
+ import com.eds.smarttubef.common.prefs.ApiData;
++import com.eds.smarttubef.common.prefs.common.DataChangeBase;
+ import com.eds.smarttubef.common.utils.Utils;
+ import com.liskovsoft.sharedutils.locale.LocaleUtility;
+ import com.liskovsoft.sharedutils.mylogger.Log;
+ 
+ import java.util.ArrayList;
+-import java.util.Collections;
+ import java.util.HashMap;
++import java.util.Iterator;
+ import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Locale;
+ import java.util.Map;
++import java.util.concurrent.ArrayBlockingQueue;
++import java.util.concurrent.RejectedExecutionException;
++import java.util.concurrent.ThreadFactory;
++import java.util.concurrent.ThreadPoolExecutor;
++import java.util.concurrent.TimeUnit;
++import java.util.concurrent.atomic.AtomicInteger;
+ 
+ /**
+  * Bridge between the SmartTubeF app and the new API core (SmartTubeCore).
+@@ -30,19 +37,26 @@
+  */
+ public class ApiCoreManager {
+     private static final String TAG = ApiCoreManager.class.getSimpleName();
++    private static final int AI_CACHE_LIMIT = 400;
++    private static final int API_QUEUE_LIMIT = 64;
+     private static ApiCoreManager sInstance;
+-    private static final int AI_CACHE_LIMIT = 400;
++
++    /**
++     * Keep network work bounded. A saturated queue rejects new work rather than creating
++     * unbounded threads or running blocking HTTP requests on the UI thread.
++     */
++    private static final ThreadPoolExecutor sApiExecutor = createApiExecutor();
++
+     private final Context mContext;
+     private final ApiData mApiData;
+-    private final Map<String, Boolean> mAiCache = Collections.synchronizedMap(
+-            new LinkedHashMap<String, Boolean>(64, 0.75f, true) {
+-                @Override
+-                protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+-                    return size() > AI_CACHE_LIMIT;
+-                }
+-            });
+-    private final Map<String, List<AiCheckCallback>> mAiPending = new HashMap<>();
++    private final Object mAiLock = new Object();
++    private final LinkedHashMap<String, AiCacheEntry> mAiCache =
++            new LinkedHashMap<String, AiCacheEntry>(64, 0.75f, true);
++    private final Map<String, AiPendingRequest> mAiPending = new HashMap<>();
++    private final DataChangeBase.OnDataChange mSettingsChangeListener = this::reset;
++
+     private SmartTubeCore mCore;
++    private long mSettingsGeneration;
+ 
+     /** Video data from the new API that the old metadata may not have. */
+     public static final class VideoExtras {
+@@ -57,11 +71,11 @@
+         }
+ 
+         public boolean hasDescription() {
+-            return description != null && description.length() > 0;
++            return description != null && !description.trim().isEmpty();
+         }
+ 
+         public boolean hasAiLabel() {
+-            return aiLabel != null && aiLabel.length() > 0;
++            return aiLabel != null && !aiLabel.trim().isEmpty();
+         }
+     }
+ 
+@@ -77,13 +91,32 @@
+         void onResult(boolean isAi);
+     }
+ 
++    private static final class AiCacheEntry {
++        final boolean isAi;
++        final long createdAtElapsedMs;
++
++        AiCacheEntry(boolean isAi, long createdAtElapsedMs) {
++            this.isAi = isAi;
++            this.createdAtElapsedMs = createdAtElapsedMs;
++        }
++    }
++
++    private static final class AiPendingRequest {
++        final List<AiCheckCallback> callbacks = new ArrayList<>();
++    }
++
+     private ApiCoreManager(Context context) {
+-        mContext = context.getApplicationContext();
++        if (context == null) {
++            throw new IllegalArgumentException("Context must not be null");
++        }
++        Context appContext = context.getApplicationContext();
++        mContext = appContext != null ? appContext : context;
+         mApiData = ApiData.instance(mContext);
+-        mApiData.setOnChange(this::reset);
+-    }
+-
+-    public static ApiCoreManager instance(Context context) {
++        // DataChangeBase stores weak references: retain this callback strongly for the manager's lifetime.
++        mApiData.setOnChange(mSettingsChangeListener);
++    }
++
++    public static synchronized ApiCoreManager instance(Context context) {
+         if (sInstance == null) {
+             sInstance = new ApiCoreManager(context);
+         }
+@@ -105,77 +138,174 @@
+         return mCore;
+     }
+ 
+-    /** Drops the cached core so the next call uses the current settings. */
+-    public synchronized void reset() {
+-        mCore = null;
+-        mAiCache.clear();
+-    }
+-
+-    /** Cached AI flag for a video, or null when it was not checked yet. */
++    /** Drops the cached core and cached AI decisions so the next request uses current settings. */
++    public void reset() {
++        synchronized (this) {
++            mCore = null;
++        }
++
++        List<AiCheckCallback> callbacks = new ArrayList<>();
++        synchronized (mAiLock) {
++            mSettingsGeneration++;
++            mAiCache.clear();
++            for (AiPendingRequest request : mAiPending.values()) {
++                callbacks.addAll(request.callbacks);
++            }
++            mAiPending.clear();
++        }
++        dispatchAiCallbacks(callbacks, false);
++    }
++
++    /** Cached AI flag for a video, or null when it was not checked or has expired. */
+     public Boolean isAiVideoKnown(String videoId) {
+-        if (!isApiCoreEnabled() || !isShowAiLabelEnabled() || videoId == null) {
++        if (!isAiBadgeCheckEnabled() || videoId == null || videoId.length() == 0) {
+             return Boolean.FALSE;
+         }
+-        return mAiCache.get(videoId);
++        synchronized (mAiLock) {
++            return getCachedAiLocked(videoId);
++        }
+     }
+ 
+     /**
+      * Checks in the background whether the video is marked as made with AI.
+-     * Results are cached in memory, so each video is checked once.
++     * Failed requests are not cached, so they can be retried when the card is focused again.
+      */
+     public void checkAiVideo(final String videoId, final AiCheckCallback callback) {
+-        if (!isApiCoreEnabled() || !isShowAiLabelEnabled() || videoId == null || videoId.length() == 0) {
+-            if (callback != null) {
+-                callback.onResult(false);
+-            }
+-            return;
+-        }
+-        Boolean known = mAiCache.get(videoId);
+-        if (known != null) {
+-            if (callback != null) {
+-                callback.onResult(known);
+-            }
+-            return;
+-        }
+-        synchronized (mAiPending) {
+-            List<AiCheckCallback> waiting = mAiPending.get(videoId);
+-            if (waiting != null) {
++        if (!isAiBadgeCheckEnabled() || videoId == null || videoId.trim().isEmpty()) {
++            dispatchAiCallback(callback, false);
++            return;
++        }
++
++        final AiPendingRequest request;
++        final Boolean cached;
++        final long generation;
++        synchronized (mAiLock) {
++            generation = mSettingsGeneration;
++            cached = getCachedAiLocked(videoId);
++            if (cached != null) {
++                request = null;
++            } else {
++                AiPendingRequest existing = mAiPending.get(videoId);
++                if (existing != null) {
++                    if (callback != null) {
++                        existing.callbacks.add(callback);
++                    }
++                    return;
++                }
++                request = new AiPendingRequest();
+                 if (callback != null) {
+-                    waiting.add(callback);
+-                }
++                    request.callbacks.add(callback);
++                }
++                mAiPending.put(videoId, request);
++            }
++        }
++
++        if (cached != null) {
++            dispatchAiCallback(callback, cached, generation);
++            return;
++        }
++
++        try {
++            sApiExecutor.execute(() -> runAiCheck(videoId, request, generation));
++        } catch (RejectedExecutionException e) {
++            Log.e(TAG, "AI check queue is full: " + videoId, e);
++            finishAiCheck(videoId, request, generation, false, false);
++        }
++    }
++
++    private void runAiCheck(String videoId, AiPendingRequest request, long generation) {
++        boolean success = false;
++        boolean isAi = false;
++        // A task can sit in the bounded queue while the user disables the API or
++        // changes its settings. Do not start a now-obsolete network request.
++        if (!isCurrentGeneration(generation) || !isAiBadgeCheckEnabled()) {
++            finishAiCheck(videoId, request, generation, false, false);
++            return;
++        }
++        try {
++            WebInfo web = getCore().getWebInfo(videoId);
++            if (web == null) {
++                throw new IllegalStateException("WEB API returned no data");
++            }
++            isAi = web.hasAiBadge() || web.isMadeWithAi();
++            success = true;
++        } catch (Exception e) {
++            Log.e(TAG, "AI check failed: " + videoId, e);
++        }
++        finishAiCheck(videoId, request, generation, success, isAi);
++    }
++
++    private void finishAiCheck(String videoId, AiPendingRequest request, long generation,
++                               boolean success, boolean isAi) {
++        List<AiCheckCallback> callbacks;
++        synchronized (mAiLock) {
++            // reset() may have invalidated this request and already notified its callbacks.
++            if (mAiPending.get(videoId) != request) {
+                 return;
+             }
+-            waiting = new ArrayList<>();
+-            if (callback != null) {
+-                waiting.add(callback);
+-            }
+-            mAiPending.put(videoId, waiting);
+-        }
+-        new Thread(() -> {
+-            boolean isAi = false;
+-            try {
+-                WebInfo web = getCore().getWebInfo(videoId);
+-                isAi = web.hasAiBadge()
+-                        || (web.aiDisclosure != null && web.aiDisclosure.isMadeWithAi());
+-            } catch (Exception e) {
+-                Log.e(TAG, "AI check failed: " + videoId, e);
+-            }
+-            mAiCache.put(videoId, isAi);
+-            final boolean result = isAi;
+-            final List<AiCheckCallback> callbacks;
+-            synchronized (mAiPending) {
+-                callbacks = mAiPending.remove(videoId);
+-            }
+-            Utils.post(() -> {
+-                if (callbacks != null) {
+-                    for (AiCheckCallback cb : callbacks) {
+-                        if (cb != null) {
+-                            cb.onResult(result);
++            mAiPending.remove(videoId);
++            callbacks = new ArrayList<>(request.callbacks);
++
++            if (success && generation == mSettingsGeneration
++                    && isAiBadgeCheckEnabled() && isAiCacheEnabled()) {
++                long ttlMs = getAiCacheTtlMs();
++                if (ttlMs > 0) {
++                    mAiCache.put(videoId, new AiCacheEntry(isAi, SystemClock.elapsedRealtime()));
++                    while (mAiCache.size() > AI_CACHE_LIMIT) {
++                        Iterator<String> iterator = mAiCache.keySet().iterator();
++                        if (!iterator.hasNext()) {
++                            break;
+                         }
++                        iterator.next();
++                        iterator.remove();
+                     }
+                 }
+-            });
+-        }, "SmartTubeAiCheck").start();
++            }
++        }
++        // Preserve the existing callback contract: false means "not confirmed as AI".
++        // A failed network request is nevertheless not stored in the cache.
++        dispatchAiCallbacks(callbacks, success && isAi, generation);
++    }
++
++    private Boolean getCachedAiLocked(String videoId) {
++        if (!isAiCacheEnabled()) {
++            mAiCache.clear();
++            return null;
++        }
++        long ttlMs = getAiCacheTtlMs();
++        if (ttlMs <= 0) {
++            mAiCache.clear();
++            return null;
++        }
++        AiCacheEntry entry = mAiCache.get(videoId);
++        if (entry == null) {
++            return null;
++        }
++        if (SystemClock.elapsedRealtime() - entry.createdAtElapsedMs >= ttlMs) {
++            mAiCache.remove(videoId);
++            return null;
++        }
++        return entry.isAi;
++    }
++
++    private boolean isAiBadgeCheckEnabled() {
++        // The API setting controls disclosure text in video info only. It must not
++        // disable the separate compact AI badge option on browse cards.
++        return mApiData.isApiCoreEnabled();
++    }
++
++    private boolean isAiCacheEnabled() {
++        return mApiData.isCacheEnabled();
++    }
++
++    private long getAiCacheTtlMs() {
++        return mApiData.getCacheTtlMinutes() * 60_000L;
++    }
++
++    private long getSettingsGeneration() {
++        synchronized (mAiLock) {
++            return mSettingsGeneration;
++        }
+     }
+ 
+     private SmartTubeCore createCore() {
+@@ -199,11 +329,11 @@
+                 mApiData.setVisitorId(visitorData);
+             }
+         };
+-        long cacheTtlMs = mApiData.isCacheEnabled() ? mApiData.getCacheTtlMinutes() * 60_000L : 0L;
++        long cacheTtlMs = mApiData.isCacheEnabled() ? getAiCacheTtlMs() : 0L;
+         SmartTubeCore core = new SmartTubeCore(profile, language, country, visitorStore,
+                 mApiData.isPreferDirectUrlsEnabled(), cacheTtlMs);
+-        int timeoutMs = Math.max(5, mApiData.getTimeoutSeconds()) * 1_000;
+-        int attempts = Math.max(1, mApiData.getRetryCount());
++        int timeoutMs = mApiData.getTimeoutSeconds() * 1_000;
++        int attempts = mApiData.getRetryCount();
+         for (ClientType type : ClientType.values()) {
+             InnerTubeClient client = core.getClient(type);
+             client.setTimeoutMs(timeoutMs);
+@@ -215,76 +345,197 @@
+ 
+     /** Loads the description and the AI label in the background; the callback runs on the main thread. */
+     public void loadVideoExtras(final String videoId, final VideoExtrasCallback callback) {
+-        if (!isApiCoreEnabled() || videoId == null || videoId.length() == 0) {
+-            if (callback != null) {
+-                callback.onResult(null);
+-            }
+-            return;
+-        }
+-        new Thread(() -> {
+-            VideoExtras extras = null;
+-            try {
+-                SmartTubeCore core = getCore();
+-                String description = null;
++        if (callback == null) {
++            return;
++        }
++        if (!isApiCoreEnabled() || videoId == null || videoId.trim().isEmpty()) {
++            dispatchVideoExtras(callback, null);
++            return;
++        }
++
++        final long generation = getSettingsGeneration();
++        try {
++            sApiExecutor.execute(() -> {
++                VideoExtras extras = null;
+                 try {
+-                    PlayerInfo player = core.getPlayer(videoId, ClientType.ANDROID);
+-                    description = player.description;
++                    SmartTubeCore core = getCore();
++                    String description = null;
++                    try {
++                        PlayerInfo player = core.getPlayer(videoId, ClientType.ANDROID);
++                        description = player != null ? player.description : null;
++                    } catch (Exception e) {
++                        Log.e(TAG, "Player extras failed: " + videoId, e);
++                    }
++
++                    String aiLabel = null;
++                    boolean aiBadge = false;
++                    if (isShowAiLabelEnabled()) {
++                        try {
++                            // One WEB request gives the disclosure and the web "AI" badge.
++                            WebInfo web = core.getWebInfo(videoId);
++                            if (web != null) {
++                                aiLabel = buildAiLabel(web.aiDisclosure);
++                                aiBadge = web.hasAiBadge();
++                                if (aiLabel == null && aiBadge) {
++                                    aiLabel = mContext.getString(
++                                            com.eds.smarttubef.common.R.string.api_video_ai_label);
++                                }
++                            }
++                        } catch (Exception e) {
++                            Log.e(TAG, "Web AI info failed: " + videoId, e);
++                        }
++                    }
++                    if (description != null || aiLabel != null) {
++                        extras = new VideoExtras(description, aiLabel, aiBadge);
++                    }
+                 } catch (Exception e) {
+-                    Log.e(TAG, "Player extras failed: " + videoId, e);
+-                }
+-                String aiLabel = null;
+-                boolean aiBadge = false;
+-                if (isShowAiLabelEnabled()) {
+-                    try {
+-                        // One WEB request gives the disclosure and the web "AI" badge.
+-                        WebInfo web = core.getWebInfo(videoId);
+-                        aiLabel = buildAiLabel(web.aiDisclosure);
+-                        aiBadge = web.hasAiBadge();
+-                        if (aiLabel == null && aiBadge) {
+-                            aiLabel = mContext.getString(
+-                                    com.eds.smarttubef.common.R.string.api_video_ai_label);
+-                        }
+-                    } catch (Exception e) {
+-                        Log.e(TAG, "Web AI info failed: " + videoId, e);
+-                    }
+-                }
+-                if (description != null || aiLabel != null) {
+-                    extras = new VideoExtras(description, aiLabel, aiBadge);
+-                }
+-            } catch (Exception e) {
+-                Log.e(TAG, "Video extras failed", e);
+-            }
+-            final VideoExtras result = extras;
+-            Utils.post(() -> {
+-                if (callback != null) {
+-                    callback.onResult(result);
+-                }
++                    Log.e(TAG, "Video extras failed: " + videoId, e);
++                }
++
++                dispatchVideoExtras(callback, extras, generation);
+             });
+-        }, "SmartTubeApiExtras").start();
++        } catch (RejectedExecutionException e) {
++            Log.e(TAG, "Video extras queue is full: " + videoId, e);
++            dispatchVideoExtras(callback, null, generation);
++        }
+     }
+ 
+     /** Runs a short API check in the background; the callback runs on the main thread. */
+     public void testConnection(final TestCallback callback) {
+-        new Thread(() -> {
+-            boolean ok = false;
+-            String message;
++        if (callback == null) {
++            return;
++        }
++        final long generation = getSettingsGeneration();
++        try {
++            sApiExecutor.execute(() -> {
++                boolean ok = false;
++                String message;
++                try {
++                    SmartTubeCore core = getCore();
++                    core.clearCache();
++                    String visitor = core.getAndroidClient().refreshVisitorId();
++                    ok = visitor != null && visitor.length() > 0;
++                    message = ok ? "visitorData OK" : "empty visitorData";
++                } catch (Exception e) {
++                    message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
++                }
++                final boolean result = ok;
++                final String detail = message;
++                dispatchTestResult(callback, result, detail, generation);
++            });
++        } catch (RejectedExecutionException e) {
++            Log.e(TAG, "API test queue is full", e);
++            dispatchTestResult(callback, false, "API task queue is full");
++        }
++    }
++
++    private boolean isCurrentGeneration(long generation) {
++        synchronized (mAiLock) {
++            return generation == mSettingsGeneration;
++        }
++    }
++
++    private void dispatchAiCallback(AiCheckCallback callback, boolean isAi, long generation) {
++        if (callback == null) {
++            return;
++        }
++        Utils.post(() -> {
+             try {
+-                SmartTubeCore core = getCore();
+-                core.clearCache();
+-                String visitor = core.getAndroidClient().refreshVisitorId();
+-                ok = visitor != null && visitor.length() > 0;
+-                message = ok ? "visitorData OK" : "empty visitorData";
++                callback.onResult(isAi && isCurrentGeneration(generation) && isAiBadgeCheckEnabled());
+             } catch (Exception e) {
+-                message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+-            }
+-            final boolean result = ok;
+-            final String detail = message;
+-            Utils.post(() -> {
+-                if (callback != null) {
+-                    callback.onResult(result, detail);
+-                }
+-            });
+-        }, "SmartTubeApiTest").start();
++                Log.e(TAG, "AI callback failed", e);
++            }
++        });
++    }
++
++    private void dispatchAiCallback(AiCheckCallback callback, boolean isAi) {
++        if (callback == null) {
++            return;
++        }
++        Utils.post(() -> {
++            try {
++                callback.onResult(isAi);
++            } catch (Exception e) {
++                Log.e(TAG, "AI callback failed", e);
++            }
++        });
++    }
++
++    private void dispatchAiCallbacks(List<AiCheckCallback> callbacks, boolean isAi) {
++        if (callbacks == null || callbacks.isEmpty()) {
++            return;
++        }
++        Utils.post(() -> {
++            for (AiCheckCallback callback : callbacks) {
++                if (callback == null) {
++                    continue;
++                }
++                try {
++                    callback.onResult(isAi);
++                } catch (Exception e) {
++                    Log.e(TAG, "AI callback failed", e);
++                }
++            }
++        });
++    }
++
++    private void dispatchAiCallbacks(List<AiCheckCallback> callbacks, boolean isAi, long generation) {
++        if (callbacks == null || callbacks.isEmpty()) {
++            return;
++        }
++        Utils.post(() -> {
++            boolean current = isCurrentGeneration(generation) && isAiBadgeCheckEnabled();
++            for (AiCheckCallback callback : callbacks) {
++                if (callback == null) {
++                    continue;
++                }
++                try {
++                    callback.onResult(isAi && current);
++                } catch (Exception e) {
++                    Log.e(TAG, "AI callback failed", e);
++                }
++            }
++        });
++    }
++
++    private void dispatchVideoExtras(VideoExtrasCallback callback, VideoExtras extras) {
++        dispatchVideoExtras(callback, extras, getSettingsGeneration());
++    }
++
++    private void dispatchVideoExtras(VideoExtrasCallback callback, VideoExtras extras, long generation) {
++        Utils.post(() -> {
++            try {
++                // Check on the main thread as well: settings may change after the worker
++                // finishes but before its callback is delivered.
++                callback.onResult(isCurrentGeneration(generation) && isApiCoreEnabled() ? extras : null);
++            } catch (Exception e) {
++                Log.e(TAG, "Video extras callback failed", e);
++            }
++        });
++    }
++
++    private void dispatchTestResult(TestCallback callback, boolean ok, String message) {
++        Utils.post(() -> {
++            try {
++                callback.onResult(ok, message);
++            } catch (Exception e) {
++                Log.e(TAG, "API test callback failed", e);
++            }
++        });
++    }
++
++    private void dispatchTestResult(TestCallback callback, boolean ok, String message, long generation) {
++        Utils.post(() -> {
++            try {
++                if (isCurrentGeneration(generation)) {
++                    callback.onResult(ok, message);
++                } else {
++                    callback.onResult(false, "Settings changed while the API test was running");
++                }
++            } catch (Exception e) {
++                Log.e(TAG, "API test callback failed", e);
++            }
++        });
+     }
+ 
+     private String buildAiLabel(AiDisclosure disclosure) {
+@@ -305,4 +556,21 @@
+         }
+         return builder.toString();
+     }
++
++    private static ThreadPoolExecutor createApiExecutor() {
++        AtomicInteger threadNumber = new AtomicInteger(1);
++        ThreadFactory threadFactory = runnable -> {
++            Thread thread = new Thread(runnable, "SmartTubeApi-" + threadNumber.getAndIncrement());
++            thread.setDaemon(true);
++            return thread;
++        };
++        return new ThreadPoolExecutor(
++                2,
++                3,
++                30L,
++                TimeUnit.SECONDS,
++                new ArrayBlockingQueue<>(API_QUEUE_LIMIT),
++                threadFactory,
++                new ThreadPoolExecutor.AbortPolicy());
++    }
+ }
+--- a/common/src/main/java/com/eds/smarttubef/common/prefs/ApiData.java
++++ b/common/src/main/java/com/eds/smarttubef/common/prefs/ApiData.java
+@@ -17,12 +17,18 @@
+ 
+     private ApiData(Context context) {
+         super(context, true);
+-        mVisitorPrefs = context.getSharedPreferences(VISITOR_PREFS, Context.MODE_PRIVATE);
++        Context appContext = context.getApplicationContext();
++        mVisitorPrefs = (appContext != null ? appContext : context)
++                .getSharedPreferences(VISITOR_PREFS, Context.MODE_PRIVATE);
+     }
+ 
+-    public static ApiData instance(Context context) {
++    public static synchronized ApiData instance(Context context) {
+         if (sInstance == null) {
+-            sInstance = new ApiData(context.getApplicationContext());
++            if (context == null) {
++                throw new IllegalArgumentException("Context must not be null");
++            }
++            Context appContext = context.getApplicationContext();
++            sInstance = new ApiData(appContext != null ? appContext : context);
+         }
+         return sInstance;
+     }
+@@ -72,37 +78,43 @@
+     }
+ 
+     public int getCacheTtlMinutes() {
+-        return getInt(5, 5);
++        return clamp(getInt(5, 5), 1, 30);
+     }
+ 
+     public void setCacheTtlMinutes(int minutes) {
+-        setInt(5, minutes);
++        setInt(5, clamp(minutes, 1, 30));
+     }
+ 
+     public int getTimeoutSeconds() {
+-        return getInt(6, 20);
++        return clamp(getInt(6, 20), 10, 40);
+     }
+ 
+     public void setTimeoutSeconds(int seconds) {
+-        setInt(6, seconds);
++        setInt(6, clamp(seconds, 10, 40));
+     }
+ 
+     public int getRetryCount() {
+-        return getInt(7, 3);
++        return clamp(getInt(7, 3), 1, 5);
+     }
+ 
+     public void setRetryCount(int count) {
+-        setInt(7, count);
++        setInt(7, clamp(count, 1, 5));
+     }
+ 
+     /** Saved InnerTube visitorData token. */
+     public String getVisitorId() {
+-        return mVisitorPrefs.getString(KEY_VISITOR_ID, null);
++        String visitorId = mVisitorPrefs.getString(KEY_VISITOR_ID, null);
++        return visitorId == null || visitorId.trim().isEmpty() ? null : visitorId;
+     }
+ 
+     public void setVisitorId(String visitorId) {
+-        if (visitorId != null && visitorId.length() > 0) {
+-            mVisitorPrefs.edit().putString(KEY_VISITOR_ID, visitorId).apply();
++        if (visitorId == null || visitorId.trim().isEmpty()) {
++            return;
+         }
++        mVisitorPrefs.edit().putString(KEY_VISITOR_ID, visitorId.trim()).apply();
++    }
++
++    private static int clamp(int value, int min, int max) {
++        return Math.max(min, Math.min(max, value));
+     }
+ }
+--- a/common/src/main/res/values/ids.xml
++++ b/common/src/main/res/values/ids.xml
+@@ -24,4 +24,5 @@
+     <item name="action_afr" type="id"/>
+     <item name="channel_new_content" type="id"/>
+     <item name="linkify_click_handler" type="id"/>
+-</resources>+    <item name="video_card_badge_state" type="id"/>
++</resources>
+--- a/docs/DEVLOG.md
++++ b/docs/DEVLOG.md
+@@ -83,3 +83,36 @@
+ 
+ ## Bug list translated
+ - Translated Medium (239) and Hard (169) issue descriptions to Ukrainian in SmartTube_open_bugs.md. Easy section removed.
++
++## 2026-12-20
++
++### Second-pass logic review
++
++- Decoupled the card AI badge from the separate “Show AI label in video info” API setting.
++- Filtered auto-dubbed audio tracks from both automatic language selection and the manual audio-track list, including short-list and fallback paths.
++- Guarded delayed video-info callbacks against a changed active video and kept description loading independent from badge visibility.
++- Added settings-generation checks at callback delivery time and retained the weak preference listener strongly; the card result now works with API caching disabled too.
++- Made dependency setup scripts handle empty submodule placeholders left by ZIP extraction.
++- Details and validation limits: `docs/REPAIR_REPORT.md` and `docs/LOGIC_FIXES.md`.
++
++## 2026-12-20
++
++### Full source review and packaging repair
++
++- Fixed Gradle settings to use the actual fork dependency layout and added clear missing-dependency errors.
++- Matched the dependency checkout directory names to the exact pinned `MediaServiceCoreF` `core_settings.gradle` paths.
++- Added Windows and Unix scripts to restore the exact `SharedModulesF`, `MediaServiceCoreF` and `youtubeapiandroid` revisions required by this project.
++- Fixed AI badge checks so network failures are not cached as confirmed negative results.
++- Bounded API background concurrency with a shared three-worker executor.
++- Deferred AI badge network lookups until a video card is focused and guarded callbacks against recycled card views.
++- Repaired malformed TTML decoder test fixtures and verified all project XML/JSON files.
++- Synchronized the API settings/manager singleton initializers.
++- Added `docs/REPAIR_REPORT.md` with static validation results and environment limitations.
++
++
++### Follow-up edge-case pass
++
++- Guarded the first metadata callback in the reusable video menu, not only the later API callback, against a newly selected video.
++- Re-check API settings before starting queued AI work and again before caching or delivering the result.
++- Restore the original card badge after the API/card option is disabled; read the player AI-label toggle at callback time.
++- Treat whitespace-only video descriptions as missing so fallback metadata/API loading can continue.
+--- /dev/null
++++ b/docs/LOGIC_FIXES.md
+@@ -0,0 +1,62 @@
++# Ключові логічні виправлення
++
++## 1. Не кешувати мережеву помилку як «не AI»
++
++Тепер `ApiCoreManager.finishAiCheck()` кешує відповідь лише за умови успішного API-виклику та незмінного покоління налаштувань:
++
++```java
++if (success && generation == mSettingsGeneration && isAiCacheEnabled()) {
++    mAiCache.put(videoId, new AiCacheEntry(isAi, SystemClock.elapsedRealtime()));
++}
++```
++
++Тимчасова помилка більше не закріплює для відео хибний негативний результат. UI також не вимагає читати успішну відповідь назад із кешу: бейдж відображається і тоді, коли кеш вимкнено. Номер покоління перевіряється безпосередньо перед callback-ом, щоб запізніла відповідь не змінила картку після зміни налаштувань.
++
++## 2. Обмежити фонові API-запити
++
++```java
++new ThreadPoolExecutor(
++        2, 3, 30L, TimeUnit.SECONDS,
++        new ArrayBlockingQueue<>(64),
++        threadFactory,
++        new ThreadPoolExecutor.AbortPolicy());
++```
++
++Це прибирає створення окремого потоку на кожну картку. Переповнення черги обробляється без зависання UI.
++
++## 3. Розділити AI-бейдж картки та AI-опис у відомостях
++
++`ApiData.isShowAiLabelEnabled()` стосується текстового disclosure у вікні відомостей. Він більше не вимикає перевірку AI-бейджів карток. Для карток використовується окремий UI-перемикач `MainUIData.isAiBadgeOnCardsEnabled()`.
++
++## 4. Фільтрувати автоозвучку послідовно
++
++У `TrackSelectorManager` доріжки `dubbed-auto` прибираються і з масиву для підбору мови, і з множини, яку повертає ручний audio picker. Фільтрація виконується до fast path для коротких списків, тому fallback не повертає приховані доріжки.
++
++## 5. Не показувати результат для іншого відео
++
++`VideoMenuPresenter` фіксує ID ще до початкового запиту метаданих, повторно перевіряє його після завантаження метаданих/формату та ще раз після запиту API. `PlayerUIController` теж звіряє поточний ID перед показом. Параметр показу AI-тексту читається повторно в момент callback-а, а приховування бейджа не блокує завантаження відсутнього опису.
++
++## 6. Не запускати застарілу задачу після зміни налаштувань
++
++Задача AI-перевірки може чекати в загальній черзі. На початку worker-а тепер перевіряється покоління налаштувань та увімкнений стан API; якщо користувач змінив налаштування, мережевий запит не починається. Перевірка також виконується при кешуванні та доставці результату.
++
++## 7. Відновлювати звичайний бейдж після вимкнення AI
++
++Якщо картка вже була прив'язана й отримала AI-бейдж, вимкнення опції карток або API не повинно залишати стару позначку на екрані. На наступному отриманні фокуса картка відновлює початковий badge text/color. Вікно інформації аналогічно читає поточний стан перемикача перед формуванням результату.
++
++## Змінені основні файли
++
++- `common/src/main/java/com/eds/smarttubef/common/misc/ApiCoreManager.java`
++- `common/src/main/java/com/eds/smarttubef/common/prefs/ApiData.java`
++- `common/src/main/java/com/eds/smarttubef/common/exoplayer/selector/TrackSelectorManager.java`
++- `common/src/main/java/com/eds/smarttubef/common/app/presenters/dialogs/menu/VideoMenuPresenter.java`
++- `common/src/main/java/com/eds/smarttubef/common/app/models/playback/controllers/PlayerUIController.java`
++- `smarttubetv/src/main/java/com/eds/smarttubef/presenter/VideoCardPresenter.java`
++- `.gitmodules`, `settings.gradle`, `prepare-dependencies.sh`, `prepare-dependencies.bat`
++
++Повний patch доступний у `LOGIC_FIXES.patch`.
++
++
++## 8. Вважати опис із самих пробілів відсутнім
++
++Під час резервного завантаження опису перевіряється `trim().isEmpty()`, а не лише `null`/`length`. Тому пустий текст більше не блокує завантаження опису з іншого джерела/API.
+--- /dev/null
++++ b/docs/REPAIR_REPORT.md
+@@ -0,0 +1,38 @@
++# SmartTubeF — звіт другого проходу перевірки
++
++Дата: 20 грудня 2026 року
++
++## Що було знайдено та виправлено
++
++1. **Негативний результат AI-перевірки після мережевого збою.** Раніше помилка запиту могла перетворитися на кешоване `false`, тобто тимчасова проблема мережі виглядала як підтверджена відсутність позначки. Тепер кеш оновлюється лише після успішної відповіді; невдалий запит можна повторити.
++2. **Необмежене створення потоків API.** Перевірка карток, завантаження опису та тест API використовують спільний executor: 2 базові / до 3 робочих потоків і черга на 64 задачі. Переповнення обробляється як помилка задачі, а не створенням нових потоків.
++3. **Бейдж не показувався з вимкненим API-кешем.** UI перевіряв `isAiVideoKnown()` після відповіді й вимагав знайти `true` у кеші; коли кеш був вимкнений, успішна перевірка ніколи не показувала бейдж. Тепер UI використовує позитивний callback, а менеджер перевіряє покоління налаштувань перед його доставкою, тому кешування не є умовою показу.
++4. **Слухач налаштувань міг зникнути через GC.** `DataChangeBase` зберігає callback-и слабкими посиланнями. `ApiCoreManager` тепер зберігає сильне посилання на `mSettingsChangeListener`, щоб зміна параметрів гарантовано скидала API-кеш і застарілі запити.
++5. **Застарілі API-відповіді після зміни налаштувань.** Додано номер покоління налаштувань. Результат AI-перевірки, опису чи тесту API не може оновити UI після зміни налаштувань; перевірка покоління виконується і перед кешуванням, і безпосередньо перед callback-ом у головному потоці.
++6. **Неправильний зв'язок двох перемикачів ШІ.** Параметр «Показувати позначку ШІ у відомостях про відео» помилково блокував AI-бейджі на картках. Тепер цей параметр керує текстом у відомостях, а бейджі карток залежать від власного перемикача та доступності API.
++7. **Зайві перевірки карток під час прокрутки.** Запит для AI-бейджа починається лише для картки у фокусі. Після повторного використання ViewHolder callback перевіряє, що картка все ще прив'язана до того самого відео.
++8. **AI-озвучка не фільтрувалася у всіх сценаріях.** Автоозвучені доріжки `dubbed-auto` могли залишатися у ручному списку аудіодоріжок; короткі списки обходили фільтр; резервний шлях повертав початкові доріжки. Тепер приховані доріжки вилучаються до швидкого повернення та резервного вибору, а список ручного вибору теж фільтрується без зміни внутрішнього набору ExoPlayer.
++9. **Приховування бейджа блокувало завантаження опису.** Якщо бейдж у плеєрі був вимкнений, але старі метадані не містили опису, застосунок не звертався до нового API. Тепер завантаження опису незалежне від показу бейджа; якщо опис уже є і бейдж прихований, зайвий мережевий запит не запускається.
++10. **Діалог міг показати опис попереднього відео.** Після асинхронного запиту меню чи поточне відео могли змінитися. Обидва діалоги тепер перевіряють ID запитаного відео перед показом результату.
++11. **Відновлення залежностей після ZIP.** `.gitmodules` приведено до F-репозиторіїв, що відповідають зафіксованим commit-хешам. Скрипти Windows/Linux приймають порожні каталоги підмодулів, які могли залишитися після ZIP-розпакування, але не видаляють каталоги з вмістом або іншим Git-репозиторієм.
++12. **Сумісність збереження налаштувань API.** Ініціалізацію `ApiData` синхронізовано, додано fallback на переданий `Context`, а числові параметри обмежені дозволеними значеннями.
++13. **Тестові TTML-файли.** Виправлено 13 некоректних XML-fixture-файлів, що використовуються тестами ExoPlayer.
++14. **Застарілі метадані до API-запиту.** `VideoMenuPresenter` повторно використовує меню. Тепер відео та його ID фіксуються ще до першого запиту метаданих; відповідь відхиляється після кожного асинхронного етапу, якщо меню вже відкрите для іншого відео.
++15. **Зміна налаштувань під час черги або показу діалогу.** Запит, що чекав у черзі, тепер перевіряє покоління налаштувань до запуску мережі. Перед callback-ом повторно перевіряються доступність API та актуальність перемикача AI-позначки. Для вже прив'язаної картки стандартний бейдж відновлюється після вимкнення API або опції карток.
++16. **Порожній опис блокував резервне завантаження.** Рядок із пробілів раніше вважався готовим описом і зупиняв перехід до форматних метаданих або нового API. Тепер порожні та whitespace-only значення вважаються відсутнім описом у меню, плеєрі й `VideoExtras`.
++
++## Перевірки, які виконано
++
++- 819 XML-файлів успішно розібрано XML-парсером.
++- 745 XML-файлів Android-ресурсів успішно розібрано; додатково перевірено 462 `values*`-файли — повторних `type/name` у межах одного файла не виявлено.
++- 2 JSON-файли успішно розібрано.
++- `prepare-dependencies.sh` проходить `bash -n`.
++- `.gitmodules` успішно читається через Git config parser; URL відповідають F-репозиторіям.
++- Звірено структуру архіву з початковим ZIP: серед негенерованих файлів поза `.git`, Gradle/build-кешами та `local.properties` пропусків не виявлено; відмінності зафіксовано у 29 шляхах (код, конфігурація, скрипти й документація).
++- Спроба синтаксичної перевірки `javac` не показала помилок синтаксису, але компілятор не має Android SDK та залежностей, тому це **не є компіляцією**.
++
++## Що не вдалося підтвердити
++
++Повну Gradle-синхронізацію, Android Lint, unit-тести та APK-збірку не вдалося виконати: Android SDK у середовищі відсутній, а Gradle Wrapper 7.5 не може завантажити дистрибутив із `services.gradle.org`. Тому не стверджується, що APK зібрався або що всі runtime-сценарії на реальних Android TV перевірено.
++
++Цей звіт фіксує перевірені проблеми та внесені виправлення, а не гарантує відсутність будь-яких майбутніх помилок у всіх пристроях і версіях Android.
+--- a/docs/REPOSITORIES.md
++++ b/docs/REPOSITORIES.md
+@@ -7,18 +7,19 @@
+ | **SmartTubeF** | Android TV app for YouTube. Fork of `yuliskov/SmartTube`. | https://github.com/AmakerGame/SmartTubeF |
+ | **SharedModulesF** | Shared modules and utilities for the app. Fork of `yuliskov/SharedModules`. | https://github.com/AmakerGame/SharedModulesF |
+ | **MediaServiceCoreF** | Media service and old YouTube API. Fork of `yuliskov/MediaServiceCore`. | https://github.com/AmakerGame/MediaServiceCoreF |
++| **youtubeapiandroid** | SmartTubeF API core used by the Android app. | https://github.com/AmakerGame/youtubeapiandroid |
+ 
+ ## How they connect
+ 
+-- `fork/SmartTubeF` — app code. App package: `com.eds.smarttubef`.
+-- `fork/SharedModulesF` is linked in `SmartTubeF/settings.gradle` as `sharedModulesRoot`.
+-- `fork/MediaServiceCoreF` is linked as `mediaServiceCoreRoot` (playback and old API).
+-- `fork/youtubeapiandroid/api-android` is linked to `SmartTubeF` as module `:smarttubef-api`. It is a local folder; there is no separate GitHub repository.
++- `SmartTubeF/` — app code. App package: `com.eds.smarttubef`.
++- `SharedModules/` is restored from the `SharedModulesF` fork beside the app root and linked in `settings.gradle` as `sharedModulesRoot`.
++- `MediaServiceCore/` is restored from the `MediaServiceCoreF` fork beside the app root and linked as `mediaServiceCoreRoot` (playback and legacy API).
++- `youtubeapiandroid/api-android/` is linked as module `:smarttubef-api` and is restored by the dependency setup script.
+ - The new API is used for video descriptions, the **Made with AI** label and the connection test. Its options are in **Settings → General** (Misc, cache time, and Network settings).
+ 
+ ## Documents
+ 
+ - [DEVLOG.md](DEVLOG.md) — short work diary.
+ - [READMEoriginal.md](READMEoriginal.md) — original SmartTube README.
+-- `fork/youtubeapiandroid/docs/API-FULL.md` — full API description and YouTube web research.
+-- `fork/youtubeapiandroid/docs/API-YOUTUBE-ANDROID.md` — analysis of the official APK 21.49.128.
++- `youtubeapiandroid/docs/API-FULL.md` — full API description and YouTube web research.
++- `youtubeapiandroid/docs/API-YOUTUBE-ANDROID.md` — analysis of the official APK 21.49.128.
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/chain_multiple_styles.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/chain_multiple_styles.xml
+@@ -2,7 +2,7 @@
+     xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+     xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+     xmlns="http://www.w3.org/ns/ttml"
+-    xmlns="http://www.w3.org/2006/10/ttaf1">
++>
+   <head>
+     <styling>
+       <style id="s0"
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/font_size.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/font_size.xml
+@@ -2,7 +2,7 @@
+     xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+     xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+     xmlns="http://www.w3.org/ns/ttml"
+-    xmlns="http://www.w3.org/2006/10/ttaf1">
++>
+   <head>
+     <styling>
+       <style id="s0"
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/font_size_empty.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/font_size_empty.xml
+@@ -1,7 +1,7 @@
+ <tt xmlns:ttm="http://www.w3.org/2006/10/ttaf1#metadata" xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+   xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+   xmlns="http://www.w3.org/ns/ttml"
+-  xmlns="http://www.w3.org/2006/10/ttaf1">
++>
+   <body>
+     <div>
+       <p begin="10s" end="18s" tts:fontSize="">empty</p>
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/font_size_invalid.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/font_size_invalid.xml
+@@ -1,7 +1,7 @@
+ <tt xmlns:ttm="http://www.w3.org/2006/10/ttaf1#metadata" xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+   xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+   xmlns="http://www.w3.org/ns/ttml"
+-  xmlns="http://www.w3.org/2006/10/ttaf1">
++>
+   <body>
+     <div>
+       <p begin="10s" end="18s" tts:fontSize="px">invalid</p>
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/font_size_no_unit.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/font_size_no_unit.xml
+@@ -1,7 +1,7 @@
+ <tt xmlns:ttm="http://www.w3.org/2006/10/ttaf1#metadata" xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+   xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+   xmlns="http://www.w3.org/ns/ttml"
+-  xmlns="http://www.w3.org/2006/10/ttaf1">
++>
+   <body>
+     <div>
+       <p begin="10s" end="18s" tts:fontSize="32">no unit</p>
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/inherit_and_override_style.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/inherit_and_override_style.xml
+@@ -1,5 +1,5 @@
+ <tt xmlns="http://www.w3.org/ns/ttml"
+-    xmlns="http://www.w3.org/2006/10/ttaf1"
++
+     xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+     xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+     xmlns:ttm="http://www.w3.org/2006/10/ttaf1#metadata">
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/inherit_global_and_parent.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/inherit_global_and_parent.xml
+@@ -1,5 +1,5 @@
+ <tt xmlns="http://www.w3.org/ns/ttml"
+-    xmlns="http://www.w3.org/2006/10/ttaf1"
++
+     xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+     xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+     xmlns:ttm="http://www.w3.org/2006/10/ttaf1#metadata">
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/inherit_multiple_styles.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/inherit_multiple_styles.xml
+@@ -2,7 +2,7 @@
+     xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+     xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+     xmlns="http://www.w3.org/ns/ttml"
+-    xmlns="http://www.w3.org/2006/10/ttaf1">
++>
+   <head>
+     <styling>
+       <style id="s0"
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/inherit_style.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/inherit_style.xml
+@@ -1,5 +1,5 @@
+ <tt xmlns="http://www.w3.org/ns/ttml"
+-    xmlns="http://www.w3.org/2006/10/ttaf1"
++
+     xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+     xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+     xmlns:ttm="http://www.w3.org/2006/10/ttaf1#metadata">
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/inline_style_attributes.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/inline_style_attributes.xml
+@@ -1,5 +1,5 @@
+ <tt xmlns="http://www.w3.org/ns/ttml"
+-    xmlns="http://www.w3.org/2006/10/ttaf1"
++
+     xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+     xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+     xmlns:ttm="http://www.w3.org/2006/10/ttaf1#metadata">
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/multiple_regions.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/multiple_regions.xml
+@@ -1,6 +1,5 @@
+ <tt xmlns="http://www.w3.org/ns/ttml"
+-    xmlns="http://www.w3.org/2006/10/ttaf1"
+-    xmlns:id="http://www.w3.org/XML/1998/namespace"
++
+     xmlns:ttp="http://www.w3.org/ns/ttml#parameter"
+     xmlns:tts="http://www.w3.org/ns/ttml#styling"
+     xmlns:ttm="http://www.w3.org/ns/ttml#metadata">
+--- a/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/no_underline_linethrough.xml
++++ b/exoplayer-amzn-2.10.6/library/core/src/test/assets/ttml/no_underline_linethrough.xml
+@@ -1,7 +1,7 @@
+ <tt xmlns:ttm="http://www.w3.org/2006/10/ttaf1#metadata" xmlns:ttp="http://www.w3.org/2006/10/ttaf1#parameter"
+   xmlns:tts="http://www.w3.org/2006/10/ttaf1#style"
+   xmlns="http://www.w3.org/ns/ttml"
+-  xmlns="http://www.w3.org/2006/10/ttaf1">
++>
+   <head>
+     <styling>
+       <style id="s0"
+--- /dev/null
++++ b/prepare-dependencies.bat
+@@ -0,0 +1,54 @@
++@echo off
++setlocal EnableExtensions EnableDelayedExpansion
++
++where git >nul 2>nul
++if errorlevel 1 (
++  echo ERROR: Git is required. Install Git for Windows and run this script again.
++  exit /b 1
++)
++
++call :clone_and_pin https://github.com/AmakerGame/SharedModulesF.git SharedModules 4307bd0c20928bd4c0820c7a45fbfb73ee92a248 || exit /b 1
++call :clone_and_pin https://github.com/AmakerGame/MediaServiceCoreF.git MediaServiceCore 8532d6844d2d85dd2fc356676ca17e6dc5e06ead || exit /b 1
++call :clone_and_pin https://github.com/AmakerGame/youtubeapiandroid.git youtubeapiandroid 7e5ad6488e9f7c16e75c41399613d375f729dff4 || exit /b 1
++
++echo.
++echo Dependencies are ready. Open this folder in Android Studio and sync Gradle.
++exit /b 0
++
++:clone_and_pin
++if exist "%~2" goto validate_existing
++goto clone
++
++:validate_existing
++git -C "%~2" rev-parse --git-dir >nul 2>nul
++if errorlevel 1 (
++  set "HAS_CONTENT="
++  for /f "delims=" %%G in ('dir /b "%~2" 2^>nul') do set "HAS_CONTENT=1"
++  if not defined HAS_CONTENT (
++    rmdir "%~2" 2>nul
++    if errorlevel 1 exit /b 1
++    goto clone
++  )
++  echo ERROR: "%~2" exists but is not an empty directory or Git repository. Rename it and rerun this script.
++  exit /b 1
++)
++set "REMOTE_URL="
++for /f "delims=" %%G in ('git -C "%~2" remote get-url origin 2^>nul') do set "REMOTE_URL=%%G"
++if /I not "!REMOTE_URL!"=="%~1" (
++  echo ERROR: "%~2" has unexpected origin "!REMOTE_URL!".
++  exit /b 1
++)
++goto checkout
++
++:clone
++echo Cloning %~2 ...
++git clone --no-checkout "%~1" "%~2"
++if errorlevel 1 exit /b 1
++
++:checkout
++echo Pinning %~2 to %~3 ...
++git -C "%~2" fetch origin "%~3"
++if errorlevel 1 exit /b 1
++git -C "%~2" checkout --detach "%~3"
++if errorlevel 1 exit /b 1
++exit /b 0
+--- /dev/null
++++ b/prepare-dependencies.sh
+@@ -0,0 +1,43 @@
++#!/usr/bin/env bash
++set -euo pipefail
++
++command -v git >/dev/null 2>&1 || {
++  echo "ERROR: Git is required. Install Git and run this script again." >&2
++  exit 1
++}
++
++clone_and_pin() {
++  local url="$1" dir="$2" commit="$3"
++
++  if [[ -e "$dir" ]] && ! git -C "$dir" rev-parse --git-dir >/dev/null 2>&1; then
++    # ZIP exports may preserve empty gitlink directories without the .git metadata.
++    if [[ -d "$dir" ]] && [[ -z "$(find "$dir" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
++      rmdir "$dir"
++    else
++      echo "ERROR: '$dir' already exists but is not an empty directory or Git repository. Rename it and rerun this script." >&2
++      return 1
++    fi
++  fi
++
++  if [[ -e "$dir" ]]; then
++    local current_url
++    current_url="$(git -C "$dir" remote get-url origin)"
++    if [[ "$current_url" != "$url" ]]; then
++      echo "ERROR: '$dir' has unexpected origin '$current_url' (expected '$url')." >&2
++      return 1
++    fi
++  else
++    echo "Cloning $dir ..."
++    git clone --no-checkout "$url" "$dir"
++  fi
++
++  echo "Pinning $dir to $commit ..."
++  git -C "$dir" fetch origin "$commit"
++  git -C "$dir" checkout --detach "$commit"
++}
++
++clone_and_pin https://github.com/AmakerGame/SharedModulesF.git SharedModules 4307bd0c20928bd4c0820c7a45fbfb73ee92a248
++clone_and_pin https://github.com/AmakerGame/MediaServiceCoreF.git MediaServiceCore 8532d6844d2d85dd2fc356676ca17e6dc5e06ead
++clone_and_pin https://github.com/AmakerGame/youtubeapiandroid.git youtubeapiandroid 7e5ad6488e9f7c16e75c41399613d375f729dff4
++
++echo "Dependencies are ready. Open this folder in Android Studio and sync Gradle."
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -1,29 +1,30 @@
+ include ':smarttubetv', ':common', ':chatkit', ':leanbackassistant', ':leanback-1.0.0', ':fragment-1.1.0', ':filepicker-lib', ':doubletapplayerview', ':slidableactivity'
+ 
+-def rootDir = settingsDir
++// SmartTubeF API core (a pinned source dependency restored by prepare-dependencies).
++include ':smarttubef-api'
++def apiModuleDir = new File(settingsDir, 'youtubeapiandroid/api-android')
++if (!apiModuleDir.isDirectory()) {
++    throw new GradleException("Missing SmartTubeF API module: ${apiModuleDir}. Run prepare-dependencies.bat (Windows) or ./prepare-dependencies.sh first.")
++}
++project(':smarttubef-api').projectDir = apiModuleDir
+ 
+-// SmartTubeF API core module (fork/youtubeapiandroid/api-android)
+-include ':smarttubef-api'
+-project(':smarttubef-api').projectDir = new File(rootDir, '../youtubeapiandroid/api-android')
+-
+-// git submodule
+-gradle.ext.sharedModulesRoot = new File(rootDir, '../SharedModulesF').exists() ? new File(rootDir, '../SharedModulesF') : new File(rootDir, './SharedModulesF')
++// Shared modules are checked out under the path expected by the pinned MediaServiceCoreF revision.
++gradle.ext.sharedModulesRoot = new File(settingsDir, 'SharedModules')
++if (!gradle.ext.sharedModulesRoot.isDirectory()) {
++    throw new GradleException("Missing SharedModules (AmakerGame/SharedModulesF). Run prepare-dependencies.bat (Windows) or ./prepare-dependencies.sh first.")
++}
+ apply from: new File(gradle.ext.sharedModulesRoot, 'core_settings.gradle')
+-
+ gradle.ext.sharedModulesConstants = new File(gradle.ext.sharedModulesRoot, 'constants.gradle')
+ 
+-// git submodule
+-gradle.ext.mediaServiceCoreRoot = new File(rootDir, '../MediaServiceCoreF').exists() ? new File(rootDir, '../MediaServiceCoreF') : new File(rootDir, './MediaServiceCoreF')
++// Media service modules are checked out under their original submodule path. Its
++// core_settings.gradle resolves the sibling SharedModules directory above.
++gradle.ext.mediaServiceCoreRoot = new File(settingsDir, 'MediaServiceCore')
++if (!gradle.ext.mediaServiceCoreRoot.isDirectory()) {
++    throw new GradleException("Missing MediaServiceCore (AmakerGame/MediaServiceCoreF). Run prepare-dependencies.bat (Windows) or ./prepare-dependencies.sh first.")
++}
+ apply from: new File(gradle.ext.mediaServiceCoreRoot, 'core_settings.gradle')
+ 
+-// git submodule
+-gradle.ext.exoplayerRoot = new File(rootDir, './exoplayer-amzn-2.10.6')
++// Amazon ExoPlayer fork shipped in this repository.
++gradle.ext.exoplayerRoot = new File(settingsDir, 'exoplayer-amzn-2.10.6')
+ gradle.ext.exoplayerModulePrefix = 'exoplayer-'
+ apply from: new File(gradle.ext.exoplayerRoot, 'core_settings.gradle')
+-
+-// git submodule
+-// gradle.ext.exoplayerRoot = new File(rootDir, '../AmznExoPlayer2.10.6').exists() ? new File(rootDir, '../AmznExoPlayer2.10.6') : new File(rootDir, './AmznExoPlayer2.10.6')
+-// gradle.ext.exoplayerModulePrefix = 'exoplayer-'
+-// apply from: new File(gradle.ext.exoplayerRoot, 'core_settings.gradle')
+-
+-
+--- a/smarttubetv/src/main/java/com/eds/smarttubef/presenter/VideoCardPresenter.java
++++ b/smarttubetv/src/main/java/com/eds/smarttubef/presenter/VideoCardPresenter.java
+@@ -46,6 +46,18 @@
+     private int mWidth;
+     private int mHeight;
+ 
++    private static final class AiBadgeState {
++        final String videoId;
++        final String badgeText;
++        final int badgeColor;
++
++        AiBadgeState(String videoId, String badgeText, int badgeColor) {
++            this.videoId = videoId;
++            this.badgeText = badgeText;
++            this.badgeColor = badgeColor;
++        }
++    }
++
+     @Override
+     public ViewHolder onCreateViewHolder(ViewGroup parent) {
+         Context context = parent.getContext();
+@@ -87,6 +99,13 @@
+         cardView.enableTitle(isTitleEnabled());
+         cardView.enableContent(isContentEnabled());
+         cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
++        // The Leanback ItemBridgeAdapter chains listeners assigned here. Do not install this
++        // listener from onBindViewHolder, where it would overwrite Leanback's focus handling.
++        cardView.setOnFocusChangeListener((view, hasFocus) -> {
++            if (hasFocus) {
++                checkAiBadge((ComplexImageCardView) view);
++            }
++        });
+         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
+         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
+         //}
+@@ -140,22 +159,18 @@
+                 ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.black);
+         cardView.setBadgeText(badgeText);
+         cardView.setBadgeColor(badgeColor);
+-        cardView.setTag(R.id.info_field, video.videoId == null ? "" : video.videoId);
+-        if (video.videoId != null && video.videoId.length() > 0
+-                && com.eds.smarttubef.common.prefs.MainUIData.instance(context).isAiBadgeOnCardsEnabled()) {
+-            final ApiCoreManager api = ApiCoreManager.instance(context);
+-            if (api.isApiCoreEnabled()) {
+-                final String videoId = video.videoId;
+-                Boolean known = api.isAiVideoKnown(videoId);
+-                if (Boolean.TRUE.equals(known)) {
+-                    applyAiBadge(cardView, context, badgeText, badgeColor, true);
+-                } else if (known == null) {
+-                    api.checkAiVideo(videoId, isAi -> {
+-                        if (isAi && videoId.equals(cardView.getTag(R.id.info_field))) {
+-                            applyAiBadge(cardView, context, badgeText, badgeColor, true);
+-                        }
+-                    });
+-                }
++        String videoId = video.videoId == null ? "" : video.videoId;
++        cardView.setTag(R.id.video_card_badge_state, new AiBadgeState(videoId, badgeText, badgeColor));
++
++        // Reuse cached results immediately, but defer network requests until the card is
++        // actually focused. Binding can happen for many off-screen cards during scrolling.
++        if (videoId.length() > 0
++                && MainUIData.instance(context).isAiBadgeOnCardsEnabled()) {
++            ApiCoreManager api = ApiCoreManager.instance(context);
++            if (Boolean.TRUE.equals(api.isAiVideoKnown(videoId))) {
++                applyAiBadge(cardView, context, badgeText, badgeColor, true);
++            } else if (cardView.hasFocus()) {
++                checkAiBadge(cardView);
+             }
+         }
+ 
+@@ -200,6 +215,9 @@
+ 
+         ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
+ 
++        // Drop the bound video reference so a delayed AI result cannot update a recycled card.
++        cardView.setTag(R.id.video_card_badge_state, null);
++
+         // Remove references to images so that the garbage collector can free up memory.
+         cardView.setBadgeImage(null);
+         cardView.setMainImage(null);
+@@ -253,6 +271,40 @@
+ 
+     protected boolean isBadgeEnabled() {
+         return true;
++    }
++
++    /** Checks the AI badge only when a card is focused; callbacks validate the current binding. */
++    private void checkAiBadge(ComplexImageCardView cardView) {
++        Context context = cardView.getContext();
++        Object tag = cardView.getTag(R.id.video_card_badge_state);
++        if (!(tag instanceof AiBadgeState)) {
++            return;
++        }
++        AiBadgeState state = (AiBadgeState) tag;
++
++        // A settings screen can leave an already-bound card alive. Restore its
++        // original badge when focus returns after the AI-card option or API was disabled.
++        ApiCoreManager api = ApiCoreManager.instance(context);
++        if (!MainUIData.instance(context).isAiBadgeOnCardsEnabled() || !api.isApiCoreEnabled()) {
++            applyAiBadge(cardView, context, state.badgeText, state.badgeColor, false);
++            return;
++        }
++        if (state.videoId.length() == 0) {
++            return;
++        }
++
++        Boolean known = api.isAiVideoKnown(state.videoId);
++        if (Boolean.TRUE.equals(known)) {
++            applyAiBadge(cardView, context, state.badgeText, state.badgeColor, true);
++        } else if (known == null) {
++            api.checkAiVideo(state.videoId, isAi -> {
++                if (isAi
++                        && cardView.getTag(R.id.video_card_badge_state) == state
++                        && MainUIData.instance(context).isAiBadgeOnCardsEnabled()) {
++                    applyAiBadge(cardView, context, state.badgeText, state.badgeColor, true);
++                }
++            });
++        }
+     }
+ 
+     /** Shows the AI badge before the usual badge text when the video is made with AI. */

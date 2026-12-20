@@ -1,29 +1,30 @@
 include ':smarttubetv', ':common', ':chatkit', ':leanbackassistant', ':leanback-1.0.0', ':fragment-1.1.0', ':filepicker-lib', ':doubletapplayerview', ':slidableactivity'
 
-def rootDir = settingsDir
-
-// SmartTubeF API core module (fork/youtubeapiandroid/api-android)
+// SmartTubeF API core (a pinned source dependency restored by prepare-dependencies).
 include ':smarttubef-api'
-project(':smarttubef-api').projectDir = new File(rootDir, '../youtubeapiandroid/api-android')
+def apiModuleDir = new File(settingsDir, 'youtubeapiandroid/api-android')
+if (!apiModuleDir.isDirectory()) {
+    throw new GradleException("Missing SmartTubeF API module: ${apiModuleDir}. Run prepare-dependencies.bat (Windows) or ./prepare-dependencies.sh first.")
+}
+project(':smarttubef-api').projectDir = apiModuleDir
 
-// git submodule
-gradle.ext.sharedModulesRoot = new File(rootDir, '../SharedModulesF').exists() ? new File(rootDir, '../SharedModulesF') : new File(rootDir, './SharedModulesF')
+// Shared modules are checked out under the path expected by the pinned MediaServiceCoreF revision.
+gradle.ext.sharedModulesRoot = new File(settingsDir, 'SharedModules')
+if (!gradle.ext.sharedModulesRoot.isDirectory()) {
+    throw new GradleException("Missing SharedModules (AmakerGame/SharedModulesF). Run prepare-dependencies.bat (Windows) or ./prepare-dependencies.sh first.")
+}
 apply from: new File(gradle.ext.sharedModulesRoot, 'core_settings.gradle')
-
 gradle.ext.sharedModulesConstants = new File(gradle.ext.sharedModulesRoot, 'constants.gradle')
 
-// git submodule
-gradle.ext.mediaServiceCoreRoot = new File(rootDir, '../MediaServiceCoreF').exists() ? new File(rootDir, '../MediaServiceCoreF') : new File(rootDir, './MediaServiceCoreF')
+// Media service modules are checked out under their original submodule path. Its
+// core_settings.gradle resolves the sibling SharedModules directory above.
+gradle.ext.mediaServiceCoreRoot = new File(settingsDir, 'MediaServiceCore')
+if (!gradle.ext.mediaServiceCoreRoot.isDirectory()) {
+    throw new GradleException("Missing MediaServiceCore (AmakerGame/MediaServiceCoreF). Run prepare-dependencies.bat (Windows) or ./prepare-dependencies.sh first.")
+}
 apply from: new File(gradle.ext.mediaServiceCoreRoot, 'core_settings.gradle')
 
-// git submodule
-gradle.ext.exoplayerRoot = new File(rootDir, './exoplayer-amzn-2.10.6')
+// Amazon ExoPlayer fork shipped in this repository.
+gradle.ext.exoplayerRoot = new File(settingsDir, 'exoplayer-amzn-2.10.6')
 gradle.ext.exoplayerModulePrefix = 'exoplayer-'
 apply from: new File(gradle.ext.exoplayerRoot, 'core_settings.gradle')
-
-// git submodule
-// gradle.ext.exoplayerRoot = new File(rootDir, '../AmznExoPlayer2.10.6').exists() ? new File(rootDir, '../AmznExoPlayer2.10.6') : new File(rootDir, './AmznExoPlayer2.10.6')
-// gradle.ext.exoplayerModulePrefix = 'exoplayer-'
-// apply from: new File(gradle.ext.exoplayerRoot, 'core_settings.gradle')
-
-

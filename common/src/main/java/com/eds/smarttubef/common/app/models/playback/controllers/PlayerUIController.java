@@ -504,8 +504,9 @@ public class PlayerUIController extends BasePlayerController {
         boolean showBadge = com.eds.smarttubef.common.prefs.MainUIData.instance(getContext()).isAiBadgeInPlayerEnabled();
         ApiCoreManager api = ApiCoreManager.instance(getContext());
 
-        if (!api.isApiCoreEnabled() || video.videoId == null || !showBadge) {
-            if (description == null || description.isEmpty()) {
+        if (!api.isApiCoreEnabled() || video.videoId == null
+                || (!showBadge && description != null && !description.trim().isEmpty())) {
+            if (description == null || description.trim().isEmpty()) {
                 MessageHelpers.showMessage(getContext(), R.string.description_not_found);
                 return;
             }
@@ -513,22 +514,30 @@ public class PlayerUIController extends BasePlayerController {
             return;
         }
 
+        final String requestedVideoId = video.videoId;
         MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
-        api.loadVideoExtras(video.videoId, extras -> {
+        api.loadVideoExtras(requestedVideoId, extras -> {
             if (getContext() == null) {
                 return;
             }
+            Video currentVideo = getVideo();
+            if (currentVideo == null
+                    || currentVideo.videoId == null || !requestedVideoId.equals(currentVideo.videoId)) {
+                return;
+            }
             String finalDescription = description;
-            if ((finalDescription == null || finalDescription.isEmpty())
+            if ((finalDescription == null || finalDescription.trim().isEmpty())
                     && extras != null && extras.hasDescription()) {
                 finalDescription = extras.description;
             }
-            String aiLabel = (showBadge && extras != null && extras.hasAiLabel()) ? extras.aiLabel : null;
-            if ((finalDescription == null || finalDescription.isEmpty()) && aiLabel == null) {
+            boolean showAiLabelNow = com.eds.smarttubef.common.prefs.MainUIData.instance(getContext())
+                    .isAiBadgeInPlayerEnabled();
+            String aiLabel = (showAiLabelNow && extras != null && extras.hasAiLabel()) ? extras.aiLabel : null;
+            if ((finalDescription == null || finalDescription.trim().isEmpty()) && aiLabel == null) {
                 MessageHelpers.showMessage(getContext(), R.string.description_not_found);
                 return;
             }
-            showVideoInfoDialog(video, finalDescription, aiLabel);
+            showVideoInfoDialog(currentVideo, finalDescription, aiLabel);
         });
     }
 

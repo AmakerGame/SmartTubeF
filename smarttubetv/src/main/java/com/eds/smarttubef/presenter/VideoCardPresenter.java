@@ -46,6 +46,18 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mWidth;
     private int mHeight;
 
+    private static final class AiBadgeState {
+        final String videoId;
+        final String badgeText;
+        final int badgeColor;
+
+        AiBadgeState(String videoId, String badgeText, int badgeColor) {
+            this.videoId = videoId;
+            this.badgeText = badgeText;
+            this.badgeColor = badgeColor;
+        }
+    }
+
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
         Context context = parent.getContext();
@@ -87,6 +99,13 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableTitle(isTitleEnabled());
         cardView.enableContent(isContentEnabled());
         cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
+        // The Leanback ItemBridgeAdapter chains listeners assigned here. Do not install this
+        // listener from onBindViewHolder, where it would overwrite Leanback's focus handling.
+        cardView.setOnFocusChangeListener((view, hasFocus) -> {
+            if (hasFocus) {
+                checkAiBadge((ComplexImageCardView) view);
+            }
+        });
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
@@ -140,22 +159,18 @@ public class VideoCardPresenter extends LongClickPresenter {
                 ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.black);
         cardView.setBadgeText(badgeText);
         cardView.setBadgeColor(badgeColor);
-        cardView.setTag(R.id.info_field, video.videoId == null ? "" : video.videoId);
-        if (video.videoId != null && video.videoId.length() > 0
-                && com.eds.smarttubef.common.prefs.MainUIData.instance(context).isAiBadgeOnCardsEnabled()) {
-            final ApiCoreManager api = ApiCoreManager.instance(context);
-            if (api.isApiCoreEnabled()) {
-                final String videoId = video.videoId;
-                Boolean known = api.isAiVideoKnown(videoId);
-                if (Boolean.TRUE.equals(known)) {
-                    applyAiBadge(cardView, context, badgeText, badgeColor, true);
-                } else if (known == null) {
-                    api.checkAiVideo(videoId, isAi -> {
-                        if (isAi && videoId.equals(cardView.getTag(R.id.info_field))) {
-                            applyAiBadge(cardView, context, badgeText, badgeColor, true);
-                        }
-                    });
-                }
+        String videoId = video.videoId == null ? "" : video.videoId;
+        cardView.setTag(R.id.video_card_badge_state, new AiBadgeState(videoId, badgeText, badgeColor));
+
+        // Reuse cached results immediately, but defer network requests until the card is
+        // actually focused. Binding can happen for many off-screen cards during scrolling.
+        if (videoId.length() > 0
+                && MainUIData.instance(context).isAiBadgeOnCardsEnabled()) {
+            ApiCoreManager api = ApiCoreManager.instance(context);
+            if (Boolean.TRUE.equals(api.isAiVideoKnown(videoId))) {
+                applyAiBadge(cardView, context, badgeText, badgeColor, true);
+            } else if (cardView.hasFocus()) {
+                checkAiBadge(cardView);
             }
         }
 
@@ -199,6 +214,9 @@ public class VideoCardPresenter extends LongClickPresenter {
         super.onUnbindViewHolder(viewHolder);
 
         ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
+
+        // Drop the bound video reference so a delayed AI result cannot update a recycled card.
+        cardView.setTag(R.id.video_card_badge_state, null);
 
         // Remove references to images so that the garbage collector can free up memory.
         cardView.setBadgeImage(null);
@@ -253,6 +271,40 @@ public class VideoCardPresenter extends LongClickPresenter {
 
     protected boolean isBadgeEnabled() {
         return true;
+    }
+
+    /** Checks the AI badge only when a card is focused; callbacks validate the current binding. */
+    private void checkAiBadge(ComplexImageCardView cardView) {
+        Context context = cardView.getContext();
+        Object tag = cardView.getTag(R.id.video_card_badge_state);
+        if (!(tag instanceof AiBadgeState)) {
+            return;
+        }
+        AiBadgeState state = (AiBadgeState) tag;
+
+        // A settings screen can leave an already-bound card alive. Restore its
+        // original badge when focus returns after the AI-card option or API was disabled.
+        ApiCoreManager api = ApiCoreManager.instance(context);
+        if (!MainUIData.instance(context).isAiBadgeOnCardsEnabled() || !api.isApiCoreEnabled()) {
+            applyAiBadge(cardView, context, state.badgeText, state.badgeColor, false);
+            return;
+        }
+        if (state.videoId.length() == 0) {
+            return;
+        }
+
+        Boolean known = api.isAiVideoKnown(state.videoId);
+        if (Boolean.TRUE.equals(known)) {
+            applyAiBadge(cardView, context, state.badgeText, state.badgeColor, true);
+        } else if (known == null) {
+            api.checkAiVideo(state.videoId, isAi -> {
+                if (isAi
+                        && cardView.getTag(R.id.video_card_badge_state) == state
+                        && MainUIData.instance(context).isAiBadgeOnCardsEnabled()) {
+                    applyAiBadge(cardView, context, state.badgeText, state.badgeColor, true);
+                }
+            });
+        }
     }
 
     /** Shows the AI badge before the usual badge text when the video is made with AI. */
