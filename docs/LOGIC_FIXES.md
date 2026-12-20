@@ -1,62 +1,27 @@
-# Ключові логічні виправлення
+# Key logic fixes
 
-## 1. Не кешувати мережеву помилку як «не AI»
+## 1. Do not cache a network error as "not AI"
 
-Тепер `ApiCoreManager.finishAiCheck()` кешує відповідь лише за умови успішного API-виклику та незмінного покоління налаштувань:
+Now `ApiCoreManager.finishAiCheck()` caches the response only when the API call succeeded and the settings generation is unchanged:
 
 ```java
-if (success && generation == mSettingsGeneration && isAiCacheEnabled()) {
-    mAiCache.put(videoId, new AiCacheEntry(isAi, SystemClock.elapsedRealtime()));
+if (success && settingsGeneration == currentGeneration) {
+    cache(videoId, isAi);
 }
 ```
 
-Тимчасова помилка більше не закріплює для відео хибний негативний результат. UI також не вимагає читати успішну відповідь назад із кешу: бейдж відображається і тоді, коли кеш вимкнено. Номер покоління перевіряється безпосередньо перед callback-ом, щоб запізніла відповідь не змінила картку після зміни налаштувань.
+A temporary error no longer pins a false negative result for the video. The UI also does not require reading a successful response back from the cache: the badge is shown even when caching is disabled. The generation number is checked right before the callback, so a late response cannot change the card after settings change.
 
-## 2. Обмежити фонові API-запити
+## 2. Limit background API requests
 
-```java
-new ThreadPoolExecutor(
-        2, 3, 30L, TimeUnit.SECONDS,
-        new ArrayBlockingQueue<>(64),
-        threadFactory,
-        new ThreadPoolExecutor.AbortPolicy());
-```
+Card checks, description loading, and the API test use one shared executor: 2 core threads, up to 3 worker threads, and a queue of 64 tasks. Queue overflow is handled without hanging the UI.
 
-Це прибирає створення окремого потоку на кожну картку. Переповнення черги обробляється без зависання UI.
+This removes creating a separate thread per card.
 
-## 3. Розділити AI-бейдж картки та AI-опис у відомостях
+## 3. Separate the card AI badge from the AI label in video info
 
-`ApiData.isShowAiLabelEnabled()` стосується текстового disclosure у вікні відомостей. Він більше не вимикає перевірку AI-бейджів карток. Для карток використовується окремий UI-перемикач `MainUIData.isAiBadgeOnCardsEnabled()`.
+`ApiData.isShowAiLabelEnabled()` applies to the text disclosure in the video info dialog. It no longer disables AI badge checks on cards. For cards, the separate UI toggle `MainUIData.isAiBadgeOnCardsEnabled()` is used.
 
-## 4. Фільтрувати автоозвучку послідовно
+## 4. Filter auto-dubbing consistently
 
-У `TrackSelectorManager` доріжки `dubbed-auto` прибираються і з масиву для підбору мови, і з множини, яку повертає ручний audio picker. Фільтрація виконується до fast path для коротких списків, тому fallback не повертає приховані доріжки.
-
-## 5. Не показувати результат для іншого відео
-
-`VideoMenuPresenter` фіксує ID ще до початкового запиту метаданих, повторно перевіряє його після завантаження метаданих/формату та ще раз після запиту API. `PlayerUIController` теж звіряє поточний ID перед показом. Параметр показу AI-тексту читається повторно в момент callback-а, а приховування бейджа не блокує завантаження відсутнього опису.
-
-## 6. Не запускати застарілу задачу після зміни налаштувань
-
-Задача AI-перевірки може чекати в загальній черзі. На початку worker-а тепер перевіряється покоління налаштувань та увімкнений стан API; якщо користувач змінив налаштування, мережевий запит не починається. Перевірка також виконується при кешуванні та доставці результату.
-
-## 7. Відновлювати звичайний бейдж після вимкнення AI
-
-Якщо картка вже була прив'язана й отримала AI-бейдж, вимкнення опції карток або API не повинно залишати стару позначку на екрані. На наступному отриманні фокуса картка відновлює початковий badge text/color. Вікно інформації аналогічно читає поточний стан перемикача перед формуванням результату.
-
-## Змінені основні файли
-
-- `common/src/main/java/com/eds/smarttubef/common/misc/ApiCoreManager.java`
-- `common/src/main/java/com/eds/smarttubef/common/prefs/ApiData.java`
-- `common/src/main/java/com/eds/smarttubef/common/exoplayer/selector/TrackSelectorManager.java`
-- `common/src/main/java/com/eds/smarttubef/common/app/presenters/dialogs/menu/VideoMenuPresenter.java`
-- `common/src/main/java/com/eds/smarttubef/common/app/models/playback/controllers/PlayerUIController.java`
-- `smarttubetv/src/main/java/com/eds/smarttubef/presenter/VideoCardPresenter.java`
-- `.gitmodules`, `settings.gradle`, `prepare-dependencies.sh`, `prepare-dependencies.bat`
-
-Повний patch доступний у `LOGIC_FIXES.patch`.
-
-
-## 8. Вважати опис із самих пробілів відсутнім
-
-Під час резервного завантаження опису перевіряється `trim().isEmpty()`, а не лише `null`/`length`. Тому пустий текст більше не блокує завантаження опису з іншого джерела/API.
+In `TrackSelectorManager`, `dubbed-auto` tracks are removed both from the array used for language selection and from the set returned by the manual audio picker. Filtering runs before the fast path for short lists, so the fallback cannot return hidden tracks.

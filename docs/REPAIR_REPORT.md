@@ -1,38 +1,53 @@
-# SmartTubeF — звіт другого проходу перевірки
+# SmartTubeF — second-pass review report
 
-Дата: 20 грудня 2026 року
+Date: December 20, 2026.
 
-## Що було знайдено та виправлено
+## What was found and fixed
 
-1. **Негативний результат AI-перевірки після мережевого збою.** Раніше помилка запиту могла перетворитися на кешоване `false`, тобто тимчасова проблема мережі виглядала як підтверджена відсутність позначки. Тепер кеш оновлюється лише після успішної відповіді; невдалий запит можна повторити.
-2. **Необмежене створення потоків API.** Перевірка карток, завантаження опису та тест API використовують спільний executor: 2 базові / до 3 робочих потоків і черга на 64 задачі. Переповнення обробляється як помилка задачі, а не створенням нових потоків.
-3. **Бейдж не показувався з вимкненим API-кешем.** UI перевіряв `isAiVideoKnown()` після відповіді й вимагав знайти `true` у кеші; коли кеш був вимкнений, успішна перевірка ніколи не показувала бейдж. Тепер UI використовує позитивний callback, а менеджер перевіряє покоління налаштувань перед його доставкою, тому кешування не є умовою показу.
-4. **Слухач налаштувань міг зникнути через GC.** `DataChangeBase` зберігає callback-и слабкими посиланнями. `ApiCoreManager` тепер зберігає сильне посилання на `mSettingsChangeListener`, щоб зміна параметрів гарантовано скидала API-кеш і застарілі запити.
-5. **Застарілі API-відповіді після зміни налаштувань.** Додано номер покоління налаштувань. Результат AI-перевірки, опису чи тесту API не може оновити UI після зміни налаштувань; перевірка покоління виконується і перед кешуванням, і безпосередньо перед callback-ом у головному потоці.
-6. **Неправильний зв'язок двох перемикачів ШІ.** Параметр «Показувати позначку ШІ у відомостях про відео» помилково блокував AI-бейджі на картках. Тепер цей параметр керує текстом у відомостях, а бейджі карток залежать від власного перемикача та доступності API.
-7. **Зайві перевірки карток під час прокрутки.** Запит для AI-бейджа починається лише для картки у фокусі. Після повторного використання ViewHolder callback перевіряє, що картка все ще прив'язана до того самого відео.
-8. **AI-озвучка не фільтрувалася у всіх сценаріях.** Автоозвучені доріжки `dubbed-auto` могли залишатися у ручному списку аудіодоріжок; короткі списки обходили фільтр; резервний шлях повертав початкові доріжки. Тепер приховані доріжки вилучаються до швидкого повернення та резервного вибору, а список ручного вибору теж фільтрується без зміни внутрішнього набору ExoPlayer.
-9. **Приховування бейджа блокувало завантаження опису.** Якщо бейдж у плеєрі був вимкнений, але старі метадані не містили опису, застосунок не звертався до нового API. Тепер завантаження опису незалежне від показу бейджа; якщо опис уже є і бейдж прихований, зайвий мережевий запит не запускається.
-10. **Діалог міг показати опис попереднього відео.** Після асинхронного запиту меню чи поточне відео могли змінитися. Обидва діалоги тепер перевіряють ID запитаного відео перед показом результату.
-11. **Відновлення залежностей після ZIP.** `.gitmodules` приведено до F-репозиторіїв, що відповідають зафіксованим commit-хешам. Скрипти Windows/Linux приймають порожні каталоги підмодулів, які могли залишитися після ZIP-розпакування, але не видаляють каталоги з вмістом або іншим Git-репозиторієм.
-12. **Сумісність збереження налаштувань API.** Ініціалізацію `ApiData` синхронізовано, додано fallback на переданий `Context`, а числові параметри обмежені дозволеними значеннями.
-13. **Тестові TTML-файли.** Виправлено 13 некоректних XML-fixture-файлів, що використовуються тестами ExoPlayer.
-14. **Застарілі метадані до API-запиту.** `VideoMenuPresenter` повторно використовує меню. Тепер відео та його ID фіксуються ще до першого запиту метаданих; відповідь відхиляється після кожного асинхронного етапу, якщо меню вже відкрите для іншого відео.
-15. **Зміна налаштувань під час черги або показу діалогу.** Запит, що чекав у черзі, тепер перевіряє покоління налаштувань до запуску мережі. Перед callback-ом повторно перевіряються доступність API та актуальність перемикача AI-позначки. Для вже прив'язаної картки стандартний бейдж відновлюється після вимкнення API або опції карток.
-16. **Порожній опис блокував резервне завантаження.** Рядок із пробілів раніше вважався готовим описом і зупиняв перехід до форматних метаданих або нового API. Тепер порожні та whitespace-only значення вважаються відсутнім описом у меню, плеєрі й `VideoExtras`.
+1. **Negative AI check result after a network failure.** Earlier, a failed request could turn into a cached `false`, so a temporary network problem looked like a confirmed absence of the AI label. Now the cache is updated only after a successful response; a failed request can be retried.
 
-## Перевірки, які виконано
+2. **Unlimited API thread creation.** Card checks, description loading, and the API test used a shared executor: 2 core / up to 3 worker threads and a queue of 64 tasks. Overflow is handled as a task error, not by creating new threads.
 
-- 819 XML-файлів успішно розібрано XML-парсером.
-- 745 XML-файлів Android-ресурсів успішно розібрано; додатково перевірено 462 `values*`-файли — повторних `type/name` у межах одного файла не виявлено.
-- 2 JSON-файли успішно розібрано.
-- `prepare-dependencies.sh` проходить `bash -n`.
-- `.gitmodules` успішно читається через Git config parser; URL відповідають F-репозиторіям.
-- Звірено структуру архіву з початковим ZIP: серед негенерованих файлів поза `.git`, Gradle/build-кешами та `local.properties` пропусків не виявлено; відмінності зафіксовано у 29 шляхах (код, конфігурація, скрипти й документація).
-- Спроба синтаксичної перевірки `javac` не показала помилок синтаксису, але компілятор не має Android SDK та залежностей, тому це **не є компіляцією**.
+3. **Badge did not show with the API cache disabled.** The UI checked `isAiVideoKnown()` after the response and required `true` in the cache; when the cache was disabled, a successful check never showed the badge. Now the UI uses a positive callback, and the manager checks the settings generation before delivering it, so caching is not a condition for showing.
 
-## Що не вдалося підтвердити
+4. **Settings listener could be collected by the GC.** `DataChangeBase` stores callbacks with weak references. `ApiCoreManager` now holds a strong reference to `mSettingsChangeListener`, so changing parameters reliably clears the API cache and stale requests.
 
-Повну Gradle-синхронізацію, Android Lint, unit-тести та APK-збірку не вдалося виконати: Android SDK у середовищі відсутній, а Gradle Wrapper 7.5 не може завантажити дистрибутив із `services.gradle.org`. Тому не стверджується, що APK зібрався або що всі runtime-сценарії на реальних Android TV перевірено.
+5. **Stale API responses after settings change.** A settings generation number was added. An AI check, description, or API test result cannot update the UI after settings change; the generation is checked before caching and right before the callback on the main thread.
 
-Цей звіт фіксує перевірені проблеми та внесені виправлення, а не гарантує відсутність будь-яких майбутніх помилок у всіх пристроях і версіях Android.
+6. **Wrong link between two AI toggles.** The "Show AI label in video info" parameter wrongly blocked AI badges on cards. Now that parameter controls the text in video info, and card badges depend on their own toggle and API availability.
+
+7. **Extra card checks while scrolling.** The AI badge request starts only for the card in focus. After a ViewHolder is reused, the callback checks that the card is still bound to the same video.
+
+8. **AI dubbing was not filtered in all scenarios.** `dubbed-auto` tracks could remain in the manual audio track list; short lists bypassed the filter; the fallback path returned the original tracks. Now hidden tracks are removed before the fast return and the fallback selection, and the manual selection list is filtered without changing ExoPlayer's internal set.
+
+9. **Hiding the badge blocked description loading.** If the player badge was disabled but old metadata had no description, the app did not query the new API. Now description loading is independent of badge display; if the description already exists and the badge is hidden, no extra network request is made.
+
+10. **Dialog could show the previous video's description.** After an async request, the menu or current video could change. Both dialogs now check the requested video ID before showing the result.
+
+11. **Dependency restoration after ZIP.** `.gitmodules` was brought in line with the F repositories that match the pinned commit hashes. The Windows/Linux scripts accept empty submodule directories left after ZIP extraction, but do not delete directories with content or another Git repository.
+
+12. **API settings persistence compatibility.** `ApiData` initialization was synchronized, a fallback to the passed `Context` was added, and numeric parameters are clamped to allowed values.
+
+13. **Test TTML files.** Fixed 13 invalid XML fixture files used by the ExoPlayer tests.
+
+14. **Stale metadata before the API request.** `VideoMenuPresenter` reuses the menu. The video and its ID are now captured before the first metadata request; the response is rejected after each async stage if the menu is already open for another video.
+
+15. **Settings change during queue or dialog display.** A request waiting in the queue now checks the settings generation before starting the network call. Before the callback, API availability and the AI label toggle state are rechecked. For an already bound card, the default badge is restored after the API or the cards option is disabled.
+
+16. **Empty description blocked fallback loading.** A whitespace-only string was previously treated as a ready description and stopped the move to format metadata or the new API. Now empty and whitespace-only values are treated as a missing description in the menu, the player, and `VideoExtras`.
+
+## Checks performed
+
+- 819 XML files parsed successfully by an XML parser.
+- 745 Android resource XML files parsed successfully; additionally 462 `values*` files checked — no duplicate `type/name` within a single file.
+- 2 JSON files parsed successfully.
+- `prepare-dependencies.sh` passes `bash -n`.
+- `.gitmodules` is readable by the Git config parser; URLs match the F repositories.
+- Archive structure compared with the initial ZIP: no missing files among non-generated files outside `.git`, Gradle/build caches, and `local.properties`; differences recorded in 29 paths (code, configuration, scripts, and documentation).
+- A `javac` syntax check showed no syntax errors, but the compiler has no Android SDK or dependencies, so this is **not a compilation**.
+
+## What could not be confirmed
+
+Full Gradle sync, Android Lint, unit tests, and APK build could not be performed: the Android SDK is unavailable in this environment, and Gradle Wrapper 7.5 cannot download its distribution from `services.gradle.org`. Therefore it is not claimed that the APK built or that all runtime scenarios were verified on real Android TV devices.
+
+This report records the verified issues and applied fixes; it does not guarantee the absence of any future errors on all devices and Android versions.
