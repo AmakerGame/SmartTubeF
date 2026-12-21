@@ -723,7 +723,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         }
         boolean showBadge = com.eds.smarttubef.common.prefs.MainUIData.instance(getContext()).isAiBadgeInPlayerEnabled();
         ApiCoreManager api = ApiCoreManager.instance(getContext());
-        if (!api.isApiCoreEnabled() || mVideo == null || mVideo.videoId == null
+        if (!api.isVideoExtrasEnabled() || mVideo == null || mVideo.videoId == null
                 || (!showBadge && description != null && !description.trim().isEmpty())) {
             if (description != null && !description.trim().isEmpty()) {
                 showLongTextDialog(description, null);

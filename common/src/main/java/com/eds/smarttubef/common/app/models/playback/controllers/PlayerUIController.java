@@ -504,7 +504,7 @@ public class PlayerUIController extends BasePlayerController {
         boolean showBadge = com.eds.smarttubef.common.prefs.MainUIData.instance(getContext()).isAiBadgeInPlayerEnabled();
         ApiCoreManager api = ApiCoreManager.instance(getContext());
 
-        if (!api.isApiCoreEnabled() || video.videoId == null
+        if (!api.isVideoExtrasEnabled() || video.videoId == null
                 || (!showBadge && description != null && !description.trim().isEmpty())) {
             if (description == null || description.trim().isEmpty()) {
                 MessageHelpers.showMessage(getContext(), R.string.description_not_found);

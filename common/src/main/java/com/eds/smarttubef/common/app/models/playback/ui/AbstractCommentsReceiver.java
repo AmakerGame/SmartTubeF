@@ -70,6 +70,10 @@ public abstract class AbstractCommentsReceiver implements CommentsReceiver {
 
     @Override
     public String getErrorMessage() {
+        if (mContext == null) {
+            return null;
+        }
+
         return mContext.getString(R.string.section_is_empty);
     }
 }

@@ -34,70 +34,70 @@ public class ApiData extends DataSaverBase {
     }
 
     /** Use SmartTubeCore for compatible features (video info, AI label, test). */
-    public boolean isApiCoreEnabled() {
+    synchronized public boolean isApiCoreEnabled() {
         return getBoolean(0, true);
     }
 
-    public void setApiCoreEnabled(boolean enable) {
+    synchronized public void setApiCoreEnabled(boolean enable) {
         setBoolean(0, enable);
     }
 
     /** Use IOS/ANDROID_VR fallback clients when ANDROID returns SABR only. */
-    public boolean isPreferDirectUrlsEnabled() {
+    synchronized public boolean isPreferDirectUrlsEnabled() {
         return getBoolean(1, true);
     }
 
-    public void setPreferDirectUrlsEnabled(boolean enable) {
+    synchronized public void setPreferDirectUrlsEnabled(boolean enable) {
         setBoolean(1, enable);
     }
 
     /** Show the "Made with AI" disclosure in video info. */
-    public boolean isShowAiLabelEnabled() {
+    synchronized public boolean isShowAiLabelEnabled() {
         return getBoolean(2, true);
     }
 
-    public void setShowAiLabelEnabled(boolean enable) {
+    synchronized public void setShowAiLabelEnabled(boolean enable) {
         setBoolean(2, enable);
     }
 
     /** Try youtubei.googleapis.com when www.youtube.com fails. */
-    public boolean isHostFallbackEnabled() {
+    synchronized public boolean isHostFallbackEnabled() {
         return getBoolean(3, true);
     }
 
-    public void setHostFallbackEnabled(boolean enable) {
+    synchronized public void setHostFallbackEnabled(boolean enable) {
         setBoolean(3, enable);
     }
 
-    public boolean isCacheEnabled() {
+    synchronized public boolean isCacheEnabled() {
         return getBoolean(4, true);
     }
 
-    public void setCacheEnabled(boolean enable) {
+    synchronized public void setCacheEnabled(boolean enable) {
         setBoolean(4, enable);
     }
 
-    public int getCacheTtlMinutes() {
+    synchronized public int getCacheTtlMinutes() {
         return clamp(getInt(5, 5), 1, 30);
     }
 
-    public void setCacheTtlMinutes(int minutes) {
+    synchronized public void setCacheTtlMinutes(int minutes) {
         setInt(5, clamp(minutes, 1, 30));
     }
 
-    public int getTimeoutSeconds() {
+    synchronized public int getTimeoutSeconds() {
         return clamp(getInt(6, 20), 10, 40);
     }
 
-    public void setTimeoutSeconds(int seconds) {
+    synchronized public void setTimeoutSeconds(int seconds) {
         setInt(6, clamp(seconds, 10, 40));
     }
 
-    public int getRetryCount() {
+    synchronized public int getRetryCount() {
         return clamp(getInt(7, 3), 1, 5);
     }
 
-    public void setRetryCount(int count) {
+    synchronized public void setRetryCount(int count) {
         setInt(7, clamp(count, 1, 5));
     }
 

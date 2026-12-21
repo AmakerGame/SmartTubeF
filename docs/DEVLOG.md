@@ -116,3 +116,11 @@ Short work diary. Newest entries go first.
 - Re-check API settings before starting queued AI work and again before caching or delivering the result.
 - Restore the original card badge after the API/card option is disabled; read the player AI-label toggle at callback time.
 - Treat whitespace-only video descriptions as missing so fallback metadata/API loading can continue.
+
+### Full custom-code review pass
+
+- Added `ApiCoreManager.isVideoExtrasEnabled()` so optimized mode no longer shows a waiting toast before skipping extras in the player and video menu.
+- Made `ApiData` accessors synchronized (main thread and API executor share the list).
+- Added a null-context guard in `AbstractCommentsReceiver.getErrorMessage()`.
+- Fixed gzip stream closing in `InnerTubeClient` and caught JSON errors in the `SmartTubeCore` player fallback loop.
+- Bumped the `youtubeapiandroid` pin to `6d59b59`.

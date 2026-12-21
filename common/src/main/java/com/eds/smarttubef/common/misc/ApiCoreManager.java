@@ -133,6 +133,11 @@ public class ApiCoreManager {
         return mApiData.isShowAiLabelEnabled();
     }
 
+    /** True when video extras (description and AI label) can be loaded with a network request. */
+    public boolean isVideoExtrasEnabled() {
+        return isApiCoreEnabled() && !isOptimizedPerformanceEnabled();
+    }
+
     public synchronized SmartTubeCore getCore() {
         if (mCore == null) {
             mCore = createCore();
