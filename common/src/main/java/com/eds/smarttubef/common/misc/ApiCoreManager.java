@@ -12,6 +12,7 @@ import com.eds.smarttubef.api.android.SmartTubeCore;
 import com.eds.smarttubef.api.android.VisitorStore;
 import com.eds.smarttubef.api.android.WebInfo;
 import com.eds.smarttubef.common.prefs.ApiData;
+import com.eds.smarttubef.common.prefs.GeneralData;
 import com.eds.smarttubef.common.prefs.common.DataChangeBase;
 import com.eds.smarttubef.common.utils.Utils;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
@@ -288,9 +289,21 @@ public class ApiCoreManager {
         return entry.isAi;
     }
 
+    private boolean isOptimizedPerformanceEnabled() {
+        try {
+            return GeneralData.instance(mContext).isOptimizedPerformanceEnabled();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private boolean isAiBadgeCheckEnabled() {
         // The API setting controls disclosure text in video info only. It must not
         // disable the separate compact AI badge option on browse cards.
+        // In optimized mode skip per-card AI checks to reduce network requests.
+        if (isOptimizedPerformanceEnabled()) {
+            return false;
+        }
         return mApiData.isApiCoreEnabled();
     }
 
@@ -334,6 +347,10 @@ public class ApiCoreManager {
                 mApiData.isPreferDirectUrlsEnabled(), cacheTtlMs);
         int timeoutMs = mApiData.getTimeoutSeconds() * 1_000;
         int attempts = mApiData.getRetryCount();
+        if (isOptimizedPerformanceEnabled()) {
+            timeoutMs = Math.min(timeoutMs, 5_000);
+            attempts = 1;
+        }
         for (ClientType type : ClientType.values()) {
             InnerTubeClient client = core.getClient(type);
             client.setTimeoutMs(timeoutMs);
@@ -346,6 +363,11 @@ public class ApiCoreManager {
     /** Loads the description and the AI label in the background; the callback runs on the main thread. */
     public void loadVideoExtras(final String videoId, final VideoExtrasCallback callback) {
         if (callback == null) {
+            return;
+        }
+        // In optimized mode skip description/AI network requests for faster loading.
+        if (isOptimizedPerformanceEnabled()) {
+            dispatchVideoExtras(callback, null);
             return;
         }
         if (!isApiCoreEnabled() || videoId == null || videoId.trim().isEmpty()) {
