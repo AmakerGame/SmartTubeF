@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Build;
 import android.os.SystemClock;
 
+import com.eds.smarttubef.api.android.AiDisclosure;
 import com.eds.smarttubef.api.android.ClientType;
 import com.eds.smarttubef.api.android.DeviceProfile;
 import com.eds.smarttubef.api.android.InnerTubeClient;
